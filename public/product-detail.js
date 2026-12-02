@@ -1,0 +1,11 @@
+(() => {
+  const host = document.querySelector('#product-detail-cart');
+  const article = document.querySelector('[data-product-id]');
+  if (!host || !article || !window.QuoteCart) return;
+  fetch('/api/catalog').then(r => { if (!r.ok) throw Error('unavailable'); return r.json(); }).then(catalog => {
+    const product = catalog.products.find(p => p.id === article.dataset.productId);
+    if (!product) return;
+    QuoteCart.setCatalog(catalog);
+    host.innerHTML = QuoteCart.form(product, false);
+  }).catch(() => { host.innerHTML = '<a class="button" href="/shop">ขอใบเสนอราคา</a>'; });
+})();
