@@ -15,7 +15,7 @@
     if(!products.length)return;
     section.querySelector('.popular-grid').innerHTML=products.map(p=>{
       const category=catalog.categories.find(c=>c.id===p.category_id)?.name||'Automation';
-      const image=p.image&&/^https:\/\//i.test(p.image)?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" width="360" height="240">`:'<span class="popular-placeholder">B&B<span>BIOPLAST TECH</span></span>';
+      const image=p.image&&/^(https:\/\/|\/media\/[a-f0-9]{64}\.png$)/i.test(p.image)?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" width="360" height="240">`:'<span class="popular-placeholder">B&B<span>BIOPLAST TECH</span></span>';
       return `<article class="popular-card"><div class="popular-image"><span class="popular-badge">★ สินค้ายอดนิยม</span>${image}</div><div class="popular-info"><span class="popular-category">${esc(category)}</span><h3>${esc(p.name)}</h3><p class="popular-sku">รหัสสินค้า ${esc(p.sku)}</p><p class="popular-description">${esc(p.description)}</p><div class="popular-availability">${p.stock===null?'จัดหาตามคำขอ':p.stock===0?'สอบถามระยะเวลาจัดส่ง':'พร้อมเสนอราคา'}</div><p class="quotation-reference">${QuoteCart.money(p.price)}${p.price===null?'':' / ชิ้น · ราคาอ้างอิง'}</p></div>${QuoteCart.form(p,true)}</article>`;
     }).join('');
     section.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;const placeholder=document.createElement('span');placeholder.className='popular-placeholder';placeholder.textContent='B&B';img.after(placeholder);},{once:true}));
