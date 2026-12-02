@@ -80,3 +80,12 @@ test('catalog cards link to product pages', () => {
   const source = fs.readFileSync(path.join(__dirname, '../public/catalog.js'), 'utf8');
   assert.ok(source.includes('href="/products/${encodeURIComponent(p.sku)}"'));
 });
+
+test('home page popular cards and featured slider link to product pages', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  assert.ok(read('public/popular.js').includes("'/products/'+encodeURIComponent(p.sku)"));
+  assert.ok(read('public/popular.js').includes('class="popular-detail"'));
+  assert.ok(read('public/index.html').includes('id="feature-category"'));
+  assert.ok(read('public/app.js').includes("'/products?category='+encodeURIComponent(p.slug)"));
+  assert.ok(read('public/catalog.js').includes("get('category')"));
+});
