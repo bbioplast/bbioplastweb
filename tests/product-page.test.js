@@ -89,3 +89,10 @@ test('home page popular cards and featured slider link to product pages', () => 
   assert.ok(read('public/app.js').includes("'/products?category='+encodeURIComponent(p.slug)"));
   assert.ok(read('public/catalog.js').includes("get('category')"));
 });
+
+test('popular card image link fills its frame so images cannot overflow on phones', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/popular.css'), 'utf8');
+  const rule = css.match(/\.popular-image-link\{([^}]*)\}/);
+  assert.ok(rule, 'rule exists');
+  for (const part of ['display:flex', 'width:100%', 'height:100%']) assert.ok(rule[1].includes(part), part);
+});
