@@ -117,6 +117,7 @@ test('3D viewer is full viewport width on desktop and unchanged on phones', () =
   const css = fs.readFileSync(path.join(__dirname, '../public/style.css'), 'utf8');
   const block = css.match(/@media\(min-width:651px\)\{[^@]*\.design-viewer\{([^}]*)\}/);
   assert.ok(block, 'desktop rule exists');
-  for (const part of ['width:100vw', 'max-width:none', 'margin:0 0 0 calc(50% - 50vw)']) assert.ok(block[1].includes(part), part);
+  for (const part of ['width:calc(100vw - 64px)', 'max-width:none', 'margin:0 0 0 calc(50% - 50vw + 32px)', 'border-radius:28px']) assert.ok(block[1].includes(part), part);
+  assert.match(css, /\.design-viewer\{border-radius:18px\}/);
   assert.match(css, /@media\(max-width:650px\)\{[^@]*\.design-viewer\{width:100%;aspect-ratio:1\.2\/1\}/);
 });
