@@ -78,21 +78,24 @@ test('quotation-only product has no offer and sitemap lists active products', ()
 
 test('catalog cards link to product pages', () => {
   const source = fs.readFileSync(path.join(__dirname, '../public/catalog.js'), 'utf8');
-  assert.ok(source.includes('href="/products/${encodeURIComponent(p.sku)}"'));
+  assert.ok(source.includes("'/products/'+encodeURIComponent(p.sku)"));
+  assert.ok(source.includes('class="pc-open"'));
 });
 
 test('home page popular cards and featured slider link to product pages', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.ok(read('public/popular.js').includes("'/products/'+encodeURIComponent(p.sku)"));
-  assert.ok(read('public/popular.js').includes('class="popular-detail"'));
+  assert.ok(read('public/popular.js').includes('class="pc-open"'));
   assert.ok(read('public/index.html').includes('id="feature-category"'));
   assert.ok(read('public/app.js').includes("'/products?category='+encodeURIComponent(p.slug)"));
   assert.ok(read('public/catalog.js').includes("get('category')"));
 });
 
-test('popular card image link fills its frame so images cannot overflow on phones', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../public/popular.css'), 'utf8');
-  const rule = css.match(/\.popular-image-link\{([^}]*)\}/);
+test('card image link is absolutely sized to its frame so images cannot overflow on phones', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/product-card.css'), 'utf8');
+  const rule = css.match(/\.pc-image-link\{([^}]*)\}/);
   assert.ok(rule, 'rule exists');
-  for (const part of ['display:flex', 'width:100%', 'height:100%']) assert.ok(rule[1].includes(part), part);
+  for (const part of ['position:absolute', 'inset:0']) assert.ok(rule[1].includes(part), part);
+  assert.match(css, /\.pc-image-link img\{[^}]*width:100%;height:100%;object-fit:cover/);
+  for (const page of ['index.html', 'products.html']) assert.ok(fs.readFileSync(path.join(__dirname, '../public', page), 'utf8').includes('/product-card.css'), page);
 });
