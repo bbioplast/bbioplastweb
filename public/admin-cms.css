@@ -8,8 +8,6 @@
 .image-drop img{max-width:100%;max-height:220px;object-fit:contain;border-radius:8px}
 .image-drop-hint{margin:0;color:#41566e}
 .image-field #image-remove{justify-self:start}
-.image-url summary{cursor:pointer;font-size:.9rem}
-.image-url input{margin-top:6px;width:100%}
 #image-status.error{color:#b42318}
 .image-field #image-remove{background:transparent;color:#b42318;border:1px solid #e3b4ae;padding:6px 14px}
 .image-field #image-remove:hover{background:#fdf0ee}

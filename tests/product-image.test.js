@@ -66,4 +66,5 @@ test('media used by a product cannot be deleted from the library', () => fixture
 test('product editor exposes a drag-and-drop zone', () => {
   const source = fs.readFileSync(path.join(__dirname, '../public/admin.js'), 'utf8');
   for (const needle of ['id="image-drop"', "addEventListener('drop'", 'cmsUploadFiles', 'name="image"']) assert.ok(source.includes(needle), needle);
+  assert.ok(!source.includes('image-url'), 'HTTPS link input must be gone from the product form');
 });
