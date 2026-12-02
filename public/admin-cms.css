@@ -30,3 +30,7 @@ input.switch:checked{background:#34c759}
 input.switch:checked::before{transform:translateX(20px)}
 input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){input.switch,input.switch::before{transition:none}}
+
+.model-preview{margin-top:14px}
+.model-preview model-viewer{display:block;width:100%;height:360px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#3a3c42,#2c2d30);--poster-color:transparent}
+#model-drop{min-height:110px}

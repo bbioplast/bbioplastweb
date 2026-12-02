@@ -8,7 +8,7 @@ function createServer(options = {}) {
   const root = path.join(__dirname, 'public');
   const backend = createBackend(options);
   const renderer = require('./cms-render')({ db: backend.db, cms: backend.cms });
-  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml' };
   const aliases = new Set(['/admin', '/shop', '/quote', '/products', '/blog', '/contact', '/works', '/quotation-cart']);
   const assets = new Map();
   const pages = new Map();
@@ -40,7 +40,7 @@ function createServer(options = {}) {
     }
     if (await backend.handle(req, res, url)) return;
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return; }
-    const media = pathname.match(/^\/media\/([a-f0-9]{64})\.(png|jpg|webp)$/);
+    const media = pathname.match(/^\/media\/([a-f0-9]{64})\.(png|jpg|webp|glb)$/);
     if (media) {
       const file = path.join(backend.cms.mediaDir, media[1] + '.' + media[2]);
       let stat;
