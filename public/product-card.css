@@ -1,0 +1,41 @@
+/* Shared product card / detail look: full-bleed photo, overlay pills and a round action button,
+   compact title row, large price and a dark full-width add-to-cart button. */
+:root{--pc-ink:#101828;--pc-ink-hover:#1d2939;--pc-muted:#667085;--pc-line:#eaecf0;--pc-radius:18px}
+.catalog-item,.popular-card{background:#fff;border:0;border-radius:var(--pc-radius);box-shadow:0 1px 2px #1018280f,0 10px 28px #1018281a;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.catalog-item:hover,.popular-card:hover{transform:translateY(-3px);box-shadow:0 2px 4px #1018280f,0 16px 36px #10182824}
+.catalog-item-image,.popular-image{position:relative;display:block;height:auto;aspect-ratio:1/1;padding:0;border:0;background:#f2f4f7;overflow:hidden}
+.pc-image-link{position:absolute;inset:0;display:block;width:auto;height:auto;padding:0;color:inherit}
+.pc-image-link img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.catalog-item:hover .pc-image-link img,.popular-card:hover .pc-image-link img{transform:scale(1.04)}
+.pc-image-link .catalog-placeholder,.pc-image-link .popular-placeholder{position:absolute;inset:0;justify-content:center;align-items:center}
+.pc-badges{position:absolute;top:12px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;max-width:calc(100% - 72px)}
+.pc-pill{display:inline-block;padding:7px 12px;border-radius:999px;font:700 12px/1 'Noto Sans Thai',Tahoma,sans-serif;color:#fff;box-shadow:0 1px 3px #1018283d}
+.pc-pill.is-popular{background:#fbbf24;color:#101828}
+.pc-pill.is-ready{background:#047857}
+.pc-pill.is-request{background:#1d4ed8}
+.pc-pill.is-wait{background:#b45309}
+.pc-open{position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fffffff0;color:var(--pc-ink);font-size:18px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 1px 4px #1018283d;transition:transform .15s,background .15s}
+.pc-open:hover{background:#fff;transform:scale(1.08)}
+.pc-open:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
+.catalog-item-copy,.popular-info{display:flex;flex-direction:column;flex:1;padding:18px 18px 4px}
+.catalog-item-copy h3,.popular-info h3{margin:0 0 6px;font-size:18px;line-height:1.45;color:var(--pc-ink);overflow-wrap:anywhere}
+.catalog-item-copy h3 a,.popular-info h3 a{color:inherit;text-decoration:none}
+.catalog-item-copy h3 a:hover,.popular-info h3 a:hover,.catalog-item-copy h3 a:focus-visible,.popular-info h3 a:focus-visible{text-decoration:underline}
+.pc-meta{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.pc-meta .catalog-item-sku,.pc-meta .popular-sku{margin:0;font-size:12px;color:var(--pc-muted)}
+.pc-meta .catalog-item-category,.pc-meta .popular-category{margin:0;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#0a6ce0}
+.catalog-item-description,.popular-description{margin:10px 0 14px;font-size:13px;line-height:1.7;color:var(--pc-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.quotation-reference.pc-price{margin:auto 0 0;font-size:22px;font-weight:700;line-height:1.25;color:var(--pc-ink)}
+.pc-price small{margin-left:4px;font-size:12px;font-weight:500;color:var(--pc-muted)}
+.catalog-item .quotation-add.compact,.popular-card .quotation-add.compact{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;margin:14px 18px 18px}
+.catalog-item .quotation-add.compact label,.popular-card .quotation-add.compact label{display:block;flex:0 0 72px;margin:0}
+.catalog-item .quotation-add.compact label>span:first-child,.popular-card .quotation-add.compact label>span:first-child{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.catalog-item .quotation-add.compact input,.popular-card .quotation-add.compact input{width:100%;height:48px;padding:0 6px;border:1px solid #d0d5dd;border-radius:12px;font-size:16px;text-align:center;color:var(--pc-ink)}
+.catalog-item .quotation-add.compact button,.popular-card .quotation-add.compact button{flex:1 1 0;min-width:0;min-height:48px;padding:0 14px;border-radius:12px;background:var(--pc-ink);color:#fff;font:600 15px 'Noto Sans Thai',Tahoma,sans-serif}
+.catalog-item .quotation-add.compact button:hover,.popular-card .quotation-add.compact button:hover{background:var(--pc-ink-hover)}
+.popular-card:only-child .popular-image{aspect-ratio:auto;height:auto;min-height:340px;border:0}
+.popular-card:only-child .popular-info{padding:28px 28px 8px}
+.popular-card:only-child h3{font-size:24px}
+.popular-card:only-child .quotation-add.compact{grid-column:1/-1}
+@media(max-width:580px){.popular-card:only-child .popular-image{aspect-ratio:1/1;min-height:0}.popular-card:only-child .popular-info{padding:18px 18px 4px}.popular-card:only-child h3{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.catalog-item,.popular-card,.pc-image-link img,.pc-open{transition:none}.catalog-item:hover,.popular-card:hover{transform:none}.catalog-item:hover .pc-image-link img,.popular-card:hover .pc-image-link img{transform:none}}
