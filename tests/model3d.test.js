@@ -112,3 +112,11 @@ test('admin exposes the 3D model page and the viewer is vendored locally', () =>
   assert.ok(fs.statSync(path.join(__dirname, '../public/vendor/model-viewer.min.js')).size > 500000);
   assert.ok(read('public/app.js').includes("'/vendor/model-viewer.min.js'"));
 });
+
+test('3D viewer is full viewport width on desktop and unchanged on phones', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/style.css'), 'utf8');
+  const block = css.match(/@media\(min-width:651px\)\{[^@]*\.design-viewer\{([^}]*)\}/);
+  assert.ok(block, 'desktop rule exists');
+  for (const part of ['width:100vw', 'max-width:none', 'margin:0 0 0 calc(50% - 50vw)']) assert.ok(block[1].includes(part), part);
+  assert.match(css, /@media\(max-width:650px\)\{[^@]*\.design-viewer\{width:100%;aspect-ratio:1\.2\/1\}/);
+});
