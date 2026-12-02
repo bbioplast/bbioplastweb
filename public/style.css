@@ -26,6 +26,5 @@
 @media (max-width:360px){.featured .prev{left:-20px}.featured .next{right:-20px}}
 
 @media(min-width:651px){
-  .design-showcase{overflow-x:clip}
-  .design-viewer{width:calc(100vw - 64px);max-width:none;margin:0 0 0 calc(50% - 50vw + 32px);aspect-ratio:auto;height:clamp(420px,46vw,680px);max-height:85vh;border-radius:28px}
+  .design-viewer{width:100%;max-width:none;margin:0;aspect-ratio:2.1/1;max-height:85vh;border-radius:28px}
 }
