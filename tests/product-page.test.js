@@ -99,3 +99,13 @@ test('card image link is absolutely sized to its frame so images cannot overflow
   assert.match(css, /\.pc-image-link img\{[^}]*width:100%;height:100%;object-fit:cover/);
   for (const page of ['index.html', 'products.html']) assert.ok(fs.readFileSync(path.join(__dirname, '../public', page), 'utf8').includes('/product-card.css'), page);
 });
+
+test('in-stock label reads "มีของพร้อมส่ง" on cards, shop and detail page', () => fixture(async ({ app, request }) => {
+  const db = app.backend.db, category = db.prepare('SELECT id FROM categories LIMIT 1').get().id;
+  db.prepare('INSERT INTO products(id,sku,name,category_id,description,image,price,stock,active,popular,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run('p-stock', 'STOCK-1', 'มีสต็อก', category, '', '', null, 4, 1, 0, 'x');
+  assert.ok((await request('/products/STOCK-1')).body.includes('มีของพร้อมส่ง'));
+  for (const f of ['public/catalog.js', 'public/popular.js', 'public/shop.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    assert.ok(source.includes('มีของพร้อมส่ง') && !source.includes('พร้อมเสนอราคา'), f);
+  }
+}));
