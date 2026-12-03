@@ -14,3 +14,4 @@
 .field-invalid input,.field-invalid textarea{border:2px solid #d92d20!important;background:#fff6f5;box-shadow:0 0 0 3px #d92d2024}
 .field-error{display:block;margin-top:6px;color:#b42318;font-size:13px;font-weight:600;line-height:1.5}
 .field-error::before{content:"⚠ "}
+.field-error[hidden]{display:none}
