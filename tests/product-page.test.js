@@ -109,3 +109,10 @@ test('in-stock label reads "มีของพร้อมส่ง" on cards, s
     assert.ok(source.includes('มีของพร้อมส่ง') && !source.includes('พร้อมเสนอราคา'), f);
   }
 }));
+
+test('quotation request submit is a styled button, not a reset bare <button>', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/shop.html'), 'utf8');
+  assert.match(html, /<button type="submit" class="btn quote-submit">ส่งคำขอใบเสนอราคา<\/button>/);
+  const css = fs.readFileSync(path.join(__dirname, '../public/commerce.css'), 'utf8');
+  assert.ok(/#quote-form \.quote-submit\{[^}]*width:100%;[^}]*min-height:48px/.test(css));
+});
