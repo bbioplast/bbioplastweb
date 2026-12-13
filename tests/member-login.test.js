@@ -43,7 +43,7 @@ async function fixture(fn, { google = true, claimsFor, overrideFetch = false } =
 const product = app => { const category = app.backend.db.prepare('SELECT id FROM categories LIMIT 1').get().id; app.backend.db.prepare("INSERT OR IGNORE INTO products(id,sku,name,category_id,description,image,price,stock,active,popular,updated_at) VALUES('p-m','M-1','สินค้า',?,'','',NULL,NULL,1,0,'x')").run(category); return 'p-m'; };
 const quote = (app, extra = {}) => ({ customer: 'ลูกค้า', company: 'บริษัท ก', email: 'a@b.co', phone: '0812345678', address: 'ปทุมธานี', note: '', items: [{ productId: product(app), qty: 2 }], source: 'quotation-cart', requestKey: 'req-' + Math.random().toString(16).slice(2).padEnd(16, '0'), trackingToken: 'a'.repeat(64), ...extra });
 
-const registration = (extra = {}) => ({ name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', account_type: 'corporate', company: 'บริษัท ก', company_en: '', tax_id: '', address: '123 ถนนทดสอบ ต.บางพูน อ.เมือง ปทุมธานี 12000', accept: true, ...extra });
+const registration = (extra = {}) => ({ name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', account_type: 'corporate', company: 'บริษัท ก', company_en: '', tax_id: '', address_line: '85/20 หมู่ 5 ถนนทดสอบ', subdistrict: 'บางพูน', district: 'เมืองปทุมธานี', province: 'ปทุมธานี', postal_code: '12000', accept: true, ...extra });
 const signUp = async (call, login, extra) => { await login(); const csrf = (await call('/api/member/me')).data.csrf; const r = await call('/api/member/register', 'POST', registration(extra), { 'X-CSRF-Token': csrf }); assert.equal(r.status, 200, JSON.stringify(r.data)); return csrf; };
 
 test('login is advertised as off when Google is not configured, and quotes still work as guests', () => fixture(async ({ app, call, raw }) => {
@@ -159,12 +159,16 @@ test('registration validates every field and stores the quotation address; profi
   const csrf = (await call('/api/member/me')).data.csrf, h = { 'X-CSRF-Token': csrf };
   assert.equal((await call('/api/member/register', 'POST', registration())).status, 403, 'csrf required');
   assert.equal((await call('/api/member/profile', 'PUT', registration(), h)).status, 403, 'profile locked until registered');
-  const bad = [{ name: '' }, { phone: '12' }, { phone: 'abc-defg-hijk' }, { account_type: 'x' }, { company: '' }, { tax_id: '123' }, { address: 'สั้น' }, { accept: false }, { accept: undefined }];
+  const bad = [{ name: '' }, { phone: '12' }, { phone: 'abc-defg-hijk' }, { account_type: 'x' }, { company: '' }, { tax_id: '123' }, { address_line: 'ก' }, { subdistrict: '' }, { district: '' }, { province: '' }, { postal_code: '1200' }, { postal_code: '12a00' }, { address: 'ที่อยู่เดิมแบบบรรทัดเดียว', address_line: undefined }, { accept: false }, { accept: undefined }];
   for (const extra of bad) assert.equal((await call('/api/member/register', 'POST', registration(extra), h)).status, 400, JSON.stringify(extra));
   assert.equal(app.backend.db.prepare('SELECT registered_at FROM members').get().registered_at, null, 'nothing saved by the failed attempts');
   const ok = await call('/api/member/register', 'POST', registration({ company_en: 'ABC Co., Ltd.', tax_id: '0 1055-61234567' }), h);
   assert.equal(ok.status, 200, JSON.stringify(ok.data));
-  assert.equal(ok.data.registered, true); assert.equal(ok.data.tax_id, '0105561234567'); assert.match(ok.data.address, /ปทุมธานี/);
+  assert.equal(ok.data.registered, true); assert.equal(ok.data.tax_id, '0105561234567');
+  assert.equal(ok.data.address, '85/20 หมู่ 5 ถนนทดสอบ ต.บางพูน อ.เมืองปทุมธานี จ.ปทุมธานี 12000', 'composed address kept for quotations');
+  assert.deepEqual([ok.data.subdistrict, ok.data.district, ok.data.province, ok.data.postal_code], ['บางพูน', 'เมืองปทุมธานี', 'ปทุมธานี', '12000']);
+  const bkk = await call('/api/member/profile', 'PUT', registration({ subdistrict: 'จตุจักร', district: 'จตุจักร', province: 'กรุงเทพมหานคร', postal_code: '10900' }), h);
+  assert.equal(bkk.data.address, '85/20 หมู่ 5 ถนนทดสอบ แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร 10900', 'Bangkok uses แขวง / เขต');
   const row = app.backend.db.prepare('SELECT registered_at,consent_at,consent_version FROM members').get();
   assert.ok(row.registered_at && row.consent_at && row.consent_version);
   const individual = await call('/api/member/profile', 'PUT', registration({ account_type: 'individual', company: 'ignored', tax_id: '1234567890123', name: 'ชื่อใหม่' }), h);
@@ -271,4 +275,31 @@ test('the review page is a separate history entry and nothing is saved until the
   assert.ok(!submit.includes("api('/api/member/register'"), 'the form submit only moves to the review page');
   assert.ok(js.slice(js.indexOf('review-confirm')).includes("api('/api/member/register', 'POST'"), 'confirm button saves');
   assert.ok(js.includes('แก้ไขข้อมูล') && js.includes('ยืนยันและลงทะเบียน'));
+});
+
+test('Thai address table and autocomplete search behave like the reference widget', () => {
+  const T = require('../public/thai-address.js');
+  assert.equal(T.loaded(), true);
+  const first = T.search('sub', 'กก', 3);
+  assert.deepEqual(first[0], { sub: 'กกกุง', dist: 'เมืองสรวง', prov: 'ร้อยเอ็ด', zip: '45220' });
+  assert.ok(T.search('zip', '1200', 20).every(r => r.zip.startsWith('1200')) && T.search('zip', '1200').length > 0);
+  assert.ok(T.search('prov', 'ปทุม', 20).every(r => r.prov.startsWith('ปทุม')));
+  assert.ok(T.search('dist', 'จตุ', 20).some(r => r.prov === 'กรุงเทพมหานคร'));
+  assert.deepEqual(T.search('sub', '   '), []);
+  assert.equal(T.search('sub', 'บางพูน').length, 1);
+  const inProvince = T.search('sub', 'บาง', 50, { prov: 'ปทุมธานี' });
+  assert.ok(inProvince.length > 0 && inProvince.every(r => r.prov === 'ปทุมธานี' && r.sub.startsWith('บาง')), 'context narrows by province');
+  assert.ok(T.search('sub', 'บาง', 50).some(r => r.prov !== 'ปทุมธานี'), 'without context all provinces match');
+  assert.ok(T.find('บางพูน', 'เมืองปทุมธานี', 'ปทุมธานี', '12000') && !T.find('บางพูน', 'เมืองปทุมธานี', 'ปทุมธานี', '10000'));
+  const D = require('../public/vendor/thai-address-data.js');
+  assert.equal(D.p.length, 77); assert.ok(D.r.length > 7000);
+  assert.equal(T.region({ subdistrict: 'บางพูน', district: 'เมืองปทุมธานี', province: 'ปทุมธานี', postal_code: '12000' }), 'ต.บางพูน อ.เมืองปทุมธานี จ.ปทุมธานี 12000');
+  assert.equal(T.region({ subdistrict: 'จตุจักร', district: 'จตุจักร', province: 'กรุงเทพมหานคร', postal_code: '10900' }), 'แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร 10900');
+});
+
+test('registration and account pages load the address table and widget', () => {
+  for (const page of ['register', 'account']) {
+    const html = fs.readFileSync(path.join(__dirname, '../public', page + '.html'), 'utf8');
+    assert.ok(html.includes('/vendor/thai-address-data.js') && html.includes('/thai-address.js') && html.indexOf('/thai-address.js') < html.indexOf('/member-form.js'), page);
+  }
 });

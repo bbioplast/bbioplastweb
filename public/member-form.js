@@ -11,8 +11,15 @@ const MemberForm = (() => {
     else if (!/^[0-9+\-()#\s.,\/]+$/.test(text(v.phone)) || digits(v.phone).length < 8) out.phone = 'เบอร์โทรศัพท์ต้องมีอย่างน้อย 8 หลัก ใช้ได้เฉพาะตัวเลขและเครื่องหมาย + - ( ) .';
     if (v.account_type === 'corporate' && !text(v.company)) out.company = 'กรุณากรอกชื่อบริษัท / องค์กร (ไทย)';
     if (v.account_type === 'corporate' && text(v.tax_id) && !/^\d{13}$/.test(text(v.tax_id).replace(/[\s-]/g, ''))) out.tax_id = 'เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก';
-    if (!text(v.address)) out.address = 'กรุณากรอกที่อยู่สำหรับใบเสนอราคา / จัดส่ง';
-    else if (text(v.address).length < 10) out.address = 'ที่อยู่สั้นเกินไป กรุณากรอกให้ครบถ้วน (บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์)';
+    if (!text(v.address_line)) out.address_line = 'กรุณากรอกที่อยู่ (เลขที่ หมู่ ซอย ถนน)';
+    else if (text(v.address_line).length < 3) out.address_line = 'ที่อยู่สั้นเกินไป กรุณากรอกเลขที่ หมู่ ซอย ถนน ให้ครบถ้วน';
+    if (!text(v.subdistrict)) out.subdistrict = 'กรุณากรอกตำบล / แขวง';
+    if (!text(v.district)) out.district = 'กรุณากรอกอำเภอ / เขต';
+    if (!text(v.province)) out.province = 'กรุณากรอกจังหวัด';
+    if (!text(v.postal_code)) out.postal_code = 'กรุณากรอกรหัสไปรษณีย์';
+    else if (!/^\d{5}$/.test(text(v.postal_code))) out.postal_code = 'รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก';
+    // With the address table loaded, the four parts must be a real combination (picked from the suggestions).
+    if (!out.subdistrict && !out.district && !out.province && !out.postal_code && typeof ThaiAddress !== 'undefined' && ThaiAddress.loaded() && !ThaiAddress.find(text(v.subdistrict), text(v.district), text(v.province), text(v.postal_code))) out.subdistrict = 'ตำบล อำเภอ จังหวัด และรหัสไปรษณีย์ไม่ตรงกัน กรุณาพิมพ์แล้วเลือกจากรายการที่แนะนำ';
     if (register && !v.accept) out.accept = 'กรุณายอมรับนโยบายความเป็นส่วนตัวก่อนลงทะเบียน';
     return out;
   }
@@ -22,6 +29,8 @@ const MemberForm = (() => {
 
   function html(m, { register = false, submitLabel = 'บันทึกข้อมูล' } = {}) {
     const corporate = m.account_type !== 'individual';
+    // Members registered before the structured address existed only have one free-text address: show it as the first line.
+    const addressLine = m.address_line || (m.subdistrict ? '' : m.address || '');
     return `<form id="member-form" class="member-form" novalidate>
 <div id="form-errors" class="error-panel" role="alert" tabindex="-1" hidden></div>
 <section class="form-section"><h2>ข้อมูลการลงทะเบียน</h2>
@@ -40,7 +49,11 @@ ${row('tax_id', 'เลขประจำตัวผู้เสียภาษ
 </div>
 </section>
 <section class="form-section"><h2>ที่อยู่สำหรับใบเสนอราคา / จัดส่ง</h2>
-${row('address', 'ที่อยู่', `<textarea id="mf-address" name="address" rows="4" maxlength="1200" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์">${escape(m.address)}</textarea>`, { required: true, hint: 'ระบบจะบันทึกไว้และกรอกให้อัตโนมัติทุกครั้งที่ขอใบเสนอราคา แก้ไขได้ที่หน้า "บัญชีของฉัน"' })}
+${row('address_line', 'ที่อยู่ (เลขที่ หมู่ ซอย ถนน อาคาร)', `<textarea id="mf-address_line" name="address_line" rows="3" maxlength="800" autocomplete="address-line1" placeholder="เช่น 85/20 หมู่ 5 ซอยตัวอย่าง ถนนตัวอย่าง">${escape(addressLine)}</textarea>`, { required: true })}
+${row('subdistrict', 'ตำบล / แขวง', input('subdistrict', m.subdistrict, 'maxlength="80" placeholder="พิมพ์ชื่อตำบล / แขวง แล้วเลือกจากรายการ"'), { required: true, hint: 'พิมพ์ตำบล อำเภอ จังหวัด หรือรหัสไปรษณีย์ช่องใดช่องหนึ่ง แล้วเลือกจากรายการ ระบบจะกรอกให้ครบทั้ง 4 ช่อง' })}
+${row('district', 'อำเภอ / เขต', input('district', m.district, 'maxlength="80" placeholder="อำเภอ / เขต"'), { required: true })}
+${row('province', 'จังหวัด', input('province', m.province, 'maxlength="80" placeholder="จังหวัด"'), { required: true })}
+${row('postal_code', 'รหัสไปรษณีย์', input('postal_code', m.postal_code, 'inputmode="numeric" maxlength="5" placeholder="เช่น 12000"'), { required: true })}
 </section>
 ${register ? `<section class="form-section consent" data-row="accept"><label class="consent-label"><input type="checkbox" id="mf-accept" name="accept" ${m.accept ? 'checked' : ''}> <span>ข้าพเจ้ายอมรับ<a href="/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> และยินยอมให้ บี แอนด์ บี ไบโอพลาสเทค เก็บและใช้ข้อมูลข้างต้นเพื่อจัดทำใบเสนอราคาและติดต่อกลับ</span></label><p class="field-error" id="mf-err-accept" hidden></p></section>` : ''}
 <button type="submit" class="btn form-submit">${escape(submitLabel)}</button>
@@ -51,7 +64,7 @@ ${register ? `<section class="form-section consent" data-row="accept"><label cla
     name: form.elements.name.value, phone: form.elements.phone.value,
     account_type: form.elements.account_type.value || 'corporate',
     company: form.elements.company.value, company_en: form.elements.company_en.value, tax_id: form.elements.tax_id.value,
-    address: form.elements.address.value, accept: form.elements.accept ? form.elements.accept.checked : true
+    address_line: form.elements.address_line.value, subdistrict: form.elements.subdistrict.value, district: form.elements.district.value, province: form.elements.province.value, postal_code: form.elements.postal_code.value, accept: form.elements.accept ? form.elements.accept.checked : true
   });
 
   function bind(form, { register = false, onSubmit }) {
@@ -71,7 +84,7 @@ ${register ? `<section class="form-section consent" data-row="accept"><label cla
       if (!entries.length) return;
       panel.innerHTML = `<strong>ข้อมูลไม่ถูกต้อง</strong><p>กรุณาตรวจสอบช่องที่มีกรอบสีแดง (${entries.length} รายการ)</p><ul>${entries.map(([n, msg]) => `<li>${escape(msg)}</li>`).join('')}</ul>`;
     };
-    const check = () => { const v = values(form), found = problems(v, { register }); for (const name of ['name', 'phone', 'company', 'tax_id', 'address', 'accept']) mark(name, found[name]); show(found); return found; };
+    const check = () => { const v = values(form), found = problems(v, { register }); for (const name of ['name', 'phone', 'company', 'tax_id', 'address_line', 'subdistrict', 'district', 'province', 'postal_code', 'accept']) mark(name, found[name]); show(found); return found; };
     const recheckInvalid = (e) => {
       const name = e.target.name; if (!name) return;
       if (name === 'account_type') { corporate.hidden = e.target.value === 'individual'; if (!panel.hidden) check(); return; }
@@ -81,6 +94,7 @@ ${register ? `<section class="form-section consent" data-row="accept"><label cla
       const remaining = Object.keys(found).filter(n => rowOf(n) && rowOf(n).classList.contains('field-invalid'));
       if (!remaining.length) panel.hidden = true; else show(Object.fromEntries(remaining.map(n => [n, found[n]])));
     };
+    if (typeof ThaiAddress !== 'undefined') ThaiAddress.attach(form);
     form.addEventListener('input', recheckInvalid); form.addEventListener('change', recheckInvalid);
     form.addEventListener('focusout', e => { const n = e.target.name; if (n && n !== 'account_type' && rowOf(n) && (e.target.value || rowOf(n).classList.contains('field-invalid'))) recheckInvalid(e); });
     form.addEventListener('submit', async e => {
