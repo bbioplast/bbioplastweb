@@ -117,6 +117,8 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
 
   async function auth(req, res, url) {
     const fail302 = reason => redirect(res, '/account?login=' + reason);
+    // Log WHY a sign-in failed (never codes, tokens, secrets or e-mail addresses) so it can be fixed from the Railway logs.
+    const refuse = (code, detail) => { console.warn('[member-auth] sign-in failed:', code + (detail ? ' - ' + detail : '')); return fail302('failed'); };
     try {
       if (!enabled) return fail302('unavailable');
       if (url.pathname === '/auth/google/start') {
@@ -134,25 +136,32 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
         if (url.searchParams.get('error')) return fail302(url.searchParams.get('error') === 'access_denied' ? 'cancelled' : 'failed');
         const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
         const cookieState = cookieValue(req, 'bb_oauth');
-        if (!/^[a-f0-9]{48}$/.test(state) || !code || code.length > 2048 || !sameString(cookieState, state)) return fail302('failed');
+        if (!/^[a-f0-9]{48}$/.test(state) || !code || code.length > 2048) return refuse('bad-callback-parameters');
+        if (!cookieState) return refuse('state-cookie-missing', 'the browser did not send the bb_oauth cookie');
+        if (!sameString(cookieState, state)) return refuse('state-cookie-mismatch');
         const record = get('SELECT * FROM oauth_states WHERE hash=? AND expires>?', hash(state), Date.now());
         run('DELETE FROM oauth_states WHERE hash=?', hash(state)); // one-time use
-        if (!record) return fail302('failed');
+        if (!record) return refuse('state-unknown-or-expired');
         const response = await doFetch(TOKEN_URL, {
           method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(10000),
           body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: originOf(req) + '/auth/google/callback', grant_type: 'authorization_code', code_verifier: record.verifier }).toString()
         });
-        if (!response.ok) return fail302('failed');
+        if (!response.ok) {
+          let google = {}; try { google = await response.json(); } catch { /* not JSON */ }
+          return refuse('token-endpoint-http-' + response.status, [google.error, google.error_description].filter(v => typeof v === 'string').join(': ').slice(0, 200) + ' (redirect_uri sent: ' + originOf(req) + '/auth/google/callback)');
+        }
         const tokens = await response.json();
-        const claims = idTokenClaims(tokens.id_token, record.nonce);
+        let claims;
+        try { claims = idTokenClaims(tokens.id_token, record.nonce); } catch (error) { return refuse('id-token-rejected', error.message); }
         const memberId = upsertMember(claims);
-        if (!memberId) return fail302('blocked');
+        if (!memberId) { console.warn('[member-auth] sign-in refused: member is blocked'); return fail302('blocked'); }
         startSession(res, memberId);
         audit(claims.email.toLowerCase(), 'member.login', memberId);
         return redirect(res, record.next);
       }
       return fail302('failed');
     } catch (error) {
+      console.warn('[member-auth] sign-in error:', error && error.name, error && error.message);
       if (!res.headersSent) fail302('failed');
       return true;
     }

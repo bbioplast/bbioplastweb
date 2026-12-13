@@ -9,11 +9,12 @@ const { hash } = require('../backend');
 const CLIENT = 'test-client.apps.googleusercontent.com';
 const jwt = claims => ['e30', Buffer.from(JSON.stringify(claims)).toString('base64url'), 'sig'].join('.');
 
-async function fixture(fn, { google = true, claimsFor } = {}) {
+async function fixture(fn, { google = true, claimsFor, overrideFetch = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-member-'));
   const calls = [];
   const googleFetch = async (url, init) => {
     calls.push({ url, body: new URLSearchParams(init.body) });
+    if (overrideFetch && googleFetch.override) return googleFetch.override;
     const nonce = googleFetch.nonce;
     const base = { iss: 'https://accounts.google.com', aud: CLIENT, sub: 'google-sub-1', email: 'Buyer@Example.com', email_verified: true, name: 'ผู้ซื้อ ทดสอบ', picture: 'https://lh3.example/p.png', exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000), nonce };
     return { ok: true, json: async () => ({ id_token: jwt({ ...base, ...(claimsFor ? claimsFor(base) : {}) }) }) };
@@ -194,4 +195,32 @@ test('shop page carries the login gate and the cart page hints at sign-in', () =
   assert.ok(read('public/shop.js').includes('googleButton(') && read('public/shop.js').includes('gated'));
   assert.ok(read('public/quotation-cart-page.js').includes('quotation-login-note'));
   assert.ok(read('public/quote.js').includes('BB-'));
+});
+
+test('failed sign-ins log a reason (no secrets) so they can be diagnosed from the server log', async t => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const reasons = () => warn.mock.calls.map(c => c.arguments.slice(1).join(" ")).join('\n');
+  // Google rejects the token request (e.g. wrong client secret)
+  await fixture(async ({ raw, jar, googleFetch }) => {
+    googleFetch.override = { ok: false, status: 401, json: async () => ({ error: 'invalid_client', error_description: 'Unauthorized' }) };
+    const to = new URL((await raw('/auth/google/start')).headers.get('location'));
+    googleFetch.nonce = to.searchParams.get('nonce');
+    const cb = await raw('/auth/google/callback?code=c&state=' + to.searchParams.get('state'));
+    assert.equal(cb.headers.get('location'), '/account?login=failed');
+  }, { overrideFetch: true });
+  assert.match(reasons(), /token-endpoint-http-401 - invalid_client: Unauthorized/);
+  assert.match(reasons(), /redirect_uri sent: http:\/\/127\.0\.0\.1:\d+\/auth\/google\/callback/);
+  assert.ok(!/shh|code=c/.test(reasons()), 'no secret or auth code in the log');
+  // browser did not send the state cookie
+  warn.mock.resetCalls();
+  await fixture(async ({ raw, jar }) => {
+    const to = new URL((await raw('/auth/google/start')).headers.get('location'));
+    delete jar.bb_oauth;
+    await raw('/auth/google/callback?code=c&state=' + to.searchParams.get('state'));
+  });
+  assert.match(reasons(), /state-cookie-missing/);
+  // bad id_token claim
+  warn.mock.resetCalls();
+  await fixture(async ({ login }) => { await login(); }, { claimsFor: () => ({ aud: 'someone-else' }) });
+  assert.match(reasons(), /id-token-rejected - bad audience/);
 });
