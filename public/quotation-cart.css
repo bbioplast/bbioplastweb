@@ -83,3 +83,12 @@
 .review-actions .form-submit{flex:1 1 220px;max-width:340px}
 .form-section.review{margin:0 0 24px}
 .form-section.review h2{margin:0 0 12px;padding-left:12px;border-left:4px solid #0a6ce0;font-size:20px}
+
+/* Thai address autocomplete (ตำบล » อำเภอ » จังหวัด » รหัสไปรษณีย์) */
+.form-control{position:relative}
+.ta-list{position:absolute;z-index:30;left:0;right:0;max-width:640px;max-height:320px;overflow:auto;margin:2px 0 0;padding:0;list-style:none;border:1px solid #cdd7e4;border-radius:8px;background:#fff;box-shadow:0 12px 28px #0b2a5524}
+.ta-list[hidden]{display:none}
+.ta-list li{padding:10px 14px;border-bottom:1px solid #eef2f7;color:#475467;font-size:14px;cursor:pointer}
+.ta-list li:last-child{border-bottom:0}
+.ta-list li b{color:#101828}
+.ta-list li.is-active,.ta-list li:hover{background:#eaf3ff}

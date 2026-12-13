@@ -43,7 +43,7 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
     CREATE TABLE IF NOT EXISTS oauth_states(hash TEXT PRIMARY KEY,verifier TEXT NOT NULL,nonce TEXT NOT NULL,next TEXT NOT NULL,expires INTEGER NOT NULL);
   `);
 
-  for (const [name, definition] of Object.entries({ registered_at: 'TEXT', account_type: "TEXT NOT NULL DEFAULT 'corporate'", company_en: "TEXT NOT NULL DEFAULT ''", tax_id: "TEXT NOT NULL DEFAULT ''", consent_version: "TEXT NOT NULL DEFAULT ''" })) {
+  for (const [name, definition] of Object.entries({ registered_at: 'TEXT', account_type: "TEXT NOT NULL DEFAULT 'corporate'", company_en: "TEXT NOT NULL DEFAULT ''", tax_id: "TEXT NOT NULL DEFAULT ''", consent_version: "TEXT NOT NULL DEFAULT ''", address_line: "TEXT NOT NULL DEFAULT ''", subdistrict: "TEXT NOT NULL DEFAULT ''", district: "TEXT NOT NULL DEFAULT ''", province: "TEXT NOT NULL DEFAULT ''", postal_code: "TEXT NOT NULL DEFAULT ''" })) {
     if (!all('PRAGMA table_info(members)').some(c => c.name === name)) db.exec(`ALTER TABLE members ADD COLUMN ${name} ${definition}`);
   }
   const CONSENT_VERSION = '2026-12';
@@ -58,7 +58,7 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
   const setCookie = (res, name, value, maxAge, cookiePath) => res.appendHeader('Set-Cookie', `${name}=${value}; HttpOnly; SameSite=Lax; Path=${cookiePath}; Max-Age=${maxAge}${secure}`);
   const redirect = (res, location) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); res.end(); };
 
-  const profile = m => ({ id: m.id, email: m.email, name: m.name, picture: m.picture, account_type: m.account_type, company: m.company, company_en: m.company_en, tax_id: m.tax_id, phone: m.phone, address: m.address, registered: !!m.registered_at });
+  const profile = m => ({ id: m.id, email: m.email, name: m.name, picture: m.picture, account_type: m.account_type, company: m.company, company_en: m.company_en, tax_id: m.tax_id, phone: m.phone, address: m.address, address_line: m.address_line, subdistrict: m.subdistrict, district: m.district, province: m.province, postal_code: m.postal_code, registered: !!m.registered_at });
 
   function session(req) {
     if (!enabled) return null;
@@ -130,9 +130,15 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
     let company = str(b.company, 160, 'ชื่อบริษัท'), companyEn = str(b.company_en, 160, 'ชื่อบริษัท (อังกฤษ)'), taxId = str(b.tax_id, 30, 'เลขประจำตัวผู้เสียภาษี').replace(/[\s-]/g, '');
     if (type === 'corporate') { if (!company) fail('กรุณากรอกชื่อบริษัท / องค์กร (ไทย)'); } else { company = ''; companyEn = ''; taxId = ''; }
     if (taxId && !/^\d{13}$/.test(taxId)) fail('เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก');
-    const address = str(b.address, 1200, 'ที่อยู่'); if (address.length < 10) fail('กรุณากรอกที่อยู่สำหรับใบเสนอราคา / จัดส่งให้ครบถ้วน');
+    const addressLine = str(b.address_line, 800, 'ที่อยู่'); if (addressLine.length < 3) fail('กรุณากรอกที่อยู่ (เลขที่ หมู่ ซอย ถนน) ให้ครบถ้วน');
+    const subdistrict = str(b.subdistrict, 80, 'ตำบล / แขวง'); if (!subdistrict) fail('กรุณากรอกตำบล / แขวง');
+    const district = str(b.district, 80, 'อำเภอ / เขต'); if (!district) fail('กรุณากรอกอำเภอ / เขต');
+    const province = str(b.province, 80, 'จังหวัด'); if (!province) fail('กรุณากรอกจังหวัด');
+    const postalCode = str(b.postal_code, 10, 'รหัสไปรษณีย์'); if (!/^\d{5}$/.test(postalCode)) fail('รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก');
+    const bangkok = province === 'กรุงเทพมหานคร';
+    const address = (addressLine + ' ' + (bangkok ? 'แขวง' + subdistrict + ' เขต' + district : 'ต.' + subdistrict + ' อ.' + district + ' จ.' + province) + (bangkok ? ' ' + province : '') + ' ' + postalCode).replace(/\s+/g, ' ').trim();
     if (needAccept && b.accept !== true) fail('กรุณายอมรับนโยบายความเป็นส่วนตัวก่อนลงทะเบียน');
-    return { name, phone, type, company, companyEn, taxId, address };
+    return { name, phone, type, company, companyEn, taxId, address, addressLine, subdistrict, district, province, postalCode };
   }
 
   async function auth(req, res, url) {
@@ -206,7 +212,7 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
     if (p === '/api/member/register' && m === 'POST') {
       const s = requireSession(req, true), v = cleanMemberInput(await body(req, 20000), { needAccept: true });
       transaction(() => {
-        run('UPDATE members SET name=?,phone=?,account_type=?,company=?,company_en=?,tax_id=?,address=? WHERE id=?', v.name, v.phone, v.type, v.company, v.companyEn, v.taxId, v.address, s.member.id);
+        run('UPDATE members SET name=?,phone=?,account_type=?,company=?,company_en=?,tax_id=?,address=?,address_line=?,subdistrict=?,district=?,province=?,postal_code=? WHERE id=?', v.name, v.phone, v.type, v.company, v.companyEn, v.taxId, v.address, v.addressLine, v.subdistrict, v.district, v.province, v.postalCode, s.member.id);
         if (!s.member.registered_at) run('UPDATE members SET registered_at=?,consent_at=?,consent_version=? WHERE id=?', now(), now(), CONSENT_VERSION, s.member.id);
       });
       if (!s.member.registered_at) audit(s.member.email, 'member.registered', s.member.id);
@@ -217,7 +223,7 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
       const s = requireSession(req, true);
       if (!s.member.registered_at) fail('กรุณาลงทะเบียนข้อมูลสมาชิกก่อน', 403);
       const v = cleanMemberInput(await body(req, 20000), { needAccept: false });
-      run('UPDATE members SET name=?,phone=?,account_type=?,company=?,company_en=?,tax_id=?,address=? WHERE id=?', v.name, v.phone, v.type, v.company, v.companyEn, v.taxId, v.address, s.member.id);
+      run('UPDATE members SET name=?,phone=?,account_type=?,company=?,company_en=?,tax_id=?,address=?,address_line=?,subdistrict=?,district=?,province=?,postal_code=? WHERE id=?', v.name, v.phone, v.type, v.company, v.companyEn, v.taxId, v.address, v.addressLine, v.subdistrict, v.district, v.province, v.postalCode, s.member.id);
       send(res, 200, profile(get('SELECT * FROM members WHERE id=?', s.member.id)));
       return true;
     }
