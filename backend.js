@@ -99,7 +99,7 @@ function createBackend(options={}){
   cookie(res,'',0);send(res,200,{ok:true});return true;
  }
  if(p==='/api/quotes'&&m==='POST'){
-  rate(req,'quote',30);const b=await body(req);if(b.website)fail('คำขอไม่ถูกต้อง');const ms=members.enabled?members.session(req):null;if(members.enabled){if(!ms)fail('กรุณาเข้าสู่ระบบด้วย Google ก่อนส่งคำขอใบเสนอราคา',401);if(req.headers['x-csrf-token']!==ms.csrf)fail('กรุณารีเฟรชหน้าแล้วลองใหม่',403);}if(!/^[a-zA-Z0-9-]{16,80}$/.test(b.requestKey||''))fail('รหัสคำขอไม่ถูกต้อง');
+  rate(req,'quote',30);const b=await body(req);if(b.website)fail('คำขอไม่ถูกต้อง');const ms=members.enabled?members.session(req):null;if(members.enabled){if(!ms)fail('กรุณาเข้าสู่ระบบด้วย Google ก่อนส่งคำขอใบเสนอราคา',401);if(req.headers['x-csrf-token']!==ms.csrf)fail('กรุณารีเฟรชหน้าแล้วลองใหม่',403);if(!ms.member.registered_at)fail('กรุณาลงทะเบียนข้อมูลสมาชิกให้ครบก่อนส่งคำขอใบเสนอราคา',403);}if(!/^[a-zA-Z0-9-]{16,80}$/.test(b.requestKey||''))fail('รหัสคำขอไม่ถูกต้อง');
   if(!/^[a-f0-9]{64}$/.test(b.trackingToken||''))fail('รหัสติดตามไม่ถูกต้อง'); const prior=q('SELECT id,token_hash FROM quotes WHERE request_key=?',b.requestKey);if(prior){if(prior.token_hash!==hash(b.trackingToken))fail('คำขอซ้ำ',409);send(res,200,{id:prior.id,token:b.trackingToken});return true;}
   const customer=text(b.customer,120),company=text(b.company,160),em=text(b.email,254),phone=text(b.phone,40),address=text(b.address,1200),note=text(b.note,3000);
   if(!customer||!email(em)||phone.length<8||!address)fail('กรุณากรอกชื่อ อีเมล เบอร์โทร และที่อยู่ให้ครบ');
