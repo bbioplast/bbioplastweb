@@ -1,0 +1,49 @@
+(() => {
+  const view = document.querySelector('#account-view'), errorBox = document.querySelector('#account-error');
+  const params = new URLSearchParams(location.search);
+  const loginMessages = {
+    cancelled: 'ยกเลิกการเข้าสู่ระบบ คุณสามารถลองอีกครั้งได้ทุกเมื่อ',
+    failed: 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง',
+    blocked: 'บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อทีมงาน',
+    unavailable: 'ระบบสมาชิกยังไม่เปิดใช้งาน'
+  };
+  const next = (() => { const v = params.get('next'); return v && /^\/(?!\/)[A-Za-z0-9\-._~\/?=&%#]{0,300}$/.test(v) ? v : '/account'; })();
+  const showError = text => { errorBox.hidden = !text; errorBox.className = 'notice error'; errorBox.textContent = text || ''; };
+
+  function loginView(enabled) {
+    if (!enabled) { view.innerHTML = '<section class="card"><h2>ระบบสมาชิกยังไม่เปิดใช้งาน</h2><p class="muted">ตอนนี้คุณสามารถขอใบเสนอราคาได้โดยไม่ต้องเข้าสู่ระบบ</p><a class="btn" href="/products">เลือกสินค้า →</a></section>'; return; }
+    view.innerHTML = `<section class="card login-gate"><h2>เข้าสู่ระบบ</h2><p class="muted">ใช้บัญชี Google เพื่อส่งคำขอใบเสนอราคา ติดตามสถานะ และดูประวัติคำขอของคุณ ไม่ต้องจำรหัสผ่านเพิ่ม</p>${googleButton(next)}<p class="small muted">เราใช้เฉพาะชื่อ อีเมล และรูปโปรไฟล์จาก Google ไม่เห็นรหัสผ่านของคุณ การเข้าสู่ระบบถือว่าคุณรับทราบ<a href="/privacy">นโยบายความเป็นส่วนตัว</a></p></section>`;
+  }
+
+  async function memberView(me) {
+    csrf = me.csrf;
+    const m = me.member, { quotes } = await api('/api/member/quotes');
+    view.innerHTML = `<section class="card account-head">${m.picture ? `<img class="account-avatar" src="${escape(m.picture)}" alt="" referrerpolicy="no-referrer">` : '<span class="account-avatar account-initial" aria-hidden="true">' + escape(m.name.slice(0, 1)) + '</span>'}<div><h2>${escape(m.name)}</h2><p class="muted">${escape(m.email)}</p></div><button type="button" class="secondary" id="logout">ออกจากระบบ</button></section>
+<section class="card" style="margin-top:20px"><h2>ข้อมูลติดต่อ</h2><p class="muted small">ใช้กรอกฟอร์มขอใบเสนอราคาให้อัตโนมัติ</p><form id="profile-form" novalidate><div class="fields"><label>ชื่อผู้ติดต่อ<input name="name" maxlength="120" value="${escape(m.name)}"></label><label>บริษัท<input name="company" maxlength="160" value="${escape(m.company)}" autocomplete="organization"></label><label>โทรศัพท์<input name="phone" type="tel" maxlength="40" value="${escape(m.phone)}" autocomplete="tel"></label><label class="full">ที่อยู่สำหรับใบเสนอราคา / จัดส่ง<textarea name="address" maxlength="1200" autocomplete="street-address">${escape(m.address)}</textarea></label></div><div id="profile-msg" role="status" hidden></div><button type="submit" class="btn">บันทึกข้อมูล</button></form></section>
+<section class="card" style="margin-top:20px"><h2>ประวัติคำขอใบเสนอราคา</h2>${quotes.length ? '<p class="muted small">กดเลขรายการเพื่อดูรายละเอียดและยืนยันสั่งซื้อ</p>' +  `<div class="table-wrap"><table><thead><tr><th>เลขรายการ</th><th>วันที่</th><th>รายการ</th><th>สถานะ</th></tr></thead><tbody>${quotes.map(q => `<tr><td><a href="/quote#${encodeURIComponent(q.id)}">${escape(q.id)}</a></td><td class="small">${date(q.created_at)}</td><td>${q.count} รายการ<br><span class="small muted">${q.pieces.toLocaleString('th-TH')} ชิ้น</span></td><td>${pill(q.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีคำขอ</p><a class="btn" href="/products">เลือกสินค้า →</a>'}</section>
+<section class="card" style="margin-top:20px"><h2>ข้อมูลส่วนบุคคลของคุณ</h2><p class="muted small">คุณขอลบบัญชีได้ตลอดเวลา เราจะลบข้อมูลสมาชิกของคุณ (ชื่อ อีเมล รูป และข้อมูลติดต่อที่บันทึกไว้) ส่วนคำขอใบเสนอราคาและคำสั่งซื้อที่เกิดขึ้นแล้วจะยังเก็บไว้เป็นหลักฐานทางธุรกิจแต่ไม่ผูกกับบัญชีของคุณอีก อ่านรายละเอียดใน<a href="/privacy">นโยบายความเป็นส่วนตัว</a></p><button type="button" class="danger" id="delete-account">ลบบัญชีของฉัน</button></section>`;
+    document.querySelector('#logout').onclick = async () => { try { await api('/api/member/logout', 'POST', {}); } catch { /* already signed out */ } location.href = '/account'; };
+    document.querySelector('#delete-account').onclick = async () => {
+      if (!confirm('ลบบัญชีนี้ถาวร? ข้อมูลสมาชิกของคุณจะถูกลบและกู้คืนไม่ได้')) return;
+      try { await api('/api/member/account', 'DELETE', { confirm: true }); location.href = '/account'; } catch (e) { showError(e.message); }
+    };
+    const form = document.querySelector('#profile-form'), msg = document.querySelector('#profile-msg');
+    form.onsubmit = async e => {
+      e.preventDefault(); const button = form.querySelector('button'); button.disabled = true; msg.hidden = true;
+      try { await api('/api/member/profile', 'PUT', Object.fromEntries(new FormData(form))); msg.hidden = false; msg.className = 'notice success'; msg.textContent = 'บันทึกข้อมูลแล้ว'; }
+      catch (error) { msg.hidden = false; msg.className = 'notice error'; msg.textContent = error.message; }
+      finally { button.disabled = false; }
+    };
+  }
+
+  async function load() {
+    try {
+      const reason = params.get('login');
+      if (reason && loginMessages[reason]) showError(loginMessages[reason]);
+      const me = await (await fetch('/api/member/me', { headers: { 'X-Requested-With': 'BBWeb' } })).json();
+      if (me.member) { if (reason === 'unavailable' || reason === 'failed') showError(''); return await memberView(me); }
+      loginView(me.enabled);
+    } catch (e) { view.innerHTML = ''; showError('โหลดข้อมูลบัญชีไม่สำเร็จ กรุณาลองอีกครั้ง'); }
+  }
+  load();
+})();
