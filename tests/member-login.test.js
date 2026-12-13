@@ -9,11 +9,12 @@ const { hash } = require('../backend');
 const CLIENT = 'test-client.apps.googleusercontent.com';
 const jwt = claims => ['e30', Buffer.from(JSON.stringify(claims)).toString('base64url'), 'sig'].join('.');
 
-async function fixture(fn, { google = true, claimsFor } = {}) {
+async function fixture(fn, { google = true, claimsFor, overrideFetch = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-member-'));
   const calls = [];
   const googleFetch = async (url, init) => {
     calls.push({ url, body: new URLSearchParams(init.body) });
+    if (overrideFetch && googleFetch.override) return googleFetch.override;
     const nonce = googleFetch.nonce;
     const base = { iss: 'https://accounts.google.com', aud: CLIENT, sub: 'google-sub-1', email: 'Buyer@Example.com', email_verified: true, name: 'ผู้ซื้อ ทดสอบ', picture: 'https://lh3.example/p.png', exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000), nonce };
     return { ok: true, json: async () => ({ id_token: jwt({ ...base, ...(claimsFor ? claimsFor(base) : {}) }) }) };
@@ -42,6 +43,9 @@ async function fixture(fn, { google = true, claimsFor } = {}) {
 const product = app => { const category = app.backend.db.prepare('SELECT id FROM categories LIMIT 1').get().id; app.backend.db.prepare("INSERT OR IGNORE INTO products(id,sku,name,category_id,description,image,price,stock,active,popular,updated_at) VALUES('p-m','M-1','สินค้า',?,'','',NULL,NULL,1,0,'x')").run(category); return 'p-m'; };
 const quote = (app, extra = {}) => ({ customer: 'ลูกค้า', company: 'บริษัท ก', email: 'a@b.co', phone: '0812345678', address: 'ปทุมธานี', note: '', items: [{ productId: product(app), qty: 2 }], source: 'quotation-cart', requestKey: 'req-' + Math.random().toString(16).slice(2).padEnd(16, '0'), trackingToken: 'a'.repeat(64), ...extra });
 
+const registration = (extra = {}) => ({ name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', account_type: 'corporate', company: 'บริษัท ก', company_en: '', tax_id: '', address: '123 ถนนทดสอบ ต.บางพูน อ.เมือง ปทุมธานี 12000', accept: true, ...extra });
+const signUp = async (call, login, extra) => { await login(); const csrf = (await call('/api/member/me')).data.csrf; const r = await call('/api/member/register', 'POST', registration(extra), { 'X-CSRF-Token': csrf }); assert.equal(r.status, 200, JSON.stringify(r.data)); return csrf; };
+
 test('login is advertised as off when Google is not configured, and quotes still work as guests', () => fixture(async ({ app, call, raw }) => {
   const me = await call('/api/member/me');
   assert.equal(me.data.enabled, false);
@@ -69,7 +73,7 @@ test('start redirects to Google with PKCE, state, nonce and a bound cookie', () 
 test('full login creates a member session, redirects to next, and exposes the profile', () => fixture(async ({ app, call, login, calls }) => {
   const { cb } = await login('/shop?checkout=1');
   assert.equal(cb.status, 302);
-  assert.equal(cb.headers.get('location'), '/shop?checkout=1');
+  assert.equal(cb.headers.get('location'), '/register?next=' + encodeURIComponent('/shop?checkout=1'), 'first sign-in goes to the registration form');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://oauth2.googleapis.com/token');
   assert.equal(calls[0].body.get('client_secret'), 'shh');
@@ -80,7 +84,12 @@ test('full login creates a member session, redirects to next, and exposes the pr
   assert.equal(me.member.email, 'buyer@example.com');
   assert.equal(me.member.name, 'ผู้ซื้อ ทดสอบ');
   assert.ok(me.csrf);
+  assert.equal(me.member.registered, false);
   assert.equal(app.backend.db.prepare('SELECT COUNT(*) n FROM members').get().n, 1);
+  await call('/api/member/register', 'POST', registration(), { 'X-CSRF-Token': me.csrf });
+  await call('/api/member/logout', 'POST', {}, { 'X-CSRF-Token': me.csrf });
+  const again = await login('/shop?checkout=1');
+  assert.equal(again.cb.headers.get('location'), '/shop?checkout=1', 'registered members go straight to next');
 }));
 
 test('state is single-use, bound to the browser cookie, and bad tokens are rejected', async () => {
@@ -102,7 +111,7 @@ test('state is single-use, bound to the browser cookie, and bad tokens are rejec
     delete jar.bb_oauth; // a different browser: no state cookie
     assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/account?login=failed');
     jar.bb_oauth = state;
-    assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/account', 'valid once');
+    assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/register?next=%2Faccount', 'valid once');
     jar.bb_oauth = state;
     assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/account?login=failed', 'replay');
     assert.equal((await raw('/auth/google/callback?error=access_denied')).headers.get('location'), '/account?login=cancelled');
@@ -112,21 +121,22 @@ test('state is single-use, bound to the browser cookie, and bad tokens are rejec
 test('next must be a same-site relative path', () => fixture(async ({ app, login }) => {
   for (const next of ['https://evil.example/', '//evil.example', '/\\evil', 'javascript:alert(1)']) {
     const { cb } = await login(next);
-    assert.equal(cb.headers.get('location'), '/account', next);
+    assert.equal(cb.headers.get('location'), '/register?next=%2Faccount', next);
   }
 }));
 
-test('quote requests require a member session and CSRF, then link to the member and fill the profile', () => fixture(async ({ app, call, login }) => {
+test('quote requests need a member session, CSRF and a completed registration, then link to the member', () => fixture(async ({ app, call, login }) => {
   assert.equal((await call('/api/quotes', 'POST', quote(app))).status, 401);
   await login();
   const csrf = (await call('/api/member/me')).data.csrf;
   assert.equal((await call('/api/quotes', 'POST', quote(app, { requestKey: 'req-aaaaaaaaaaaaaaaa1' }))).status, 403, 'no csrf header');
+  const early = await call('/api/quotes', 'POST', quote(app, { requestKey: 'req-aaaaaaaaaaaaaaaa0' }), { 'X-CSRF-Token': csrf });
+  assert.equal(early.status, 403); assert.match(early.data.error, /ลงทะเบียน/);
+  await call('/api/member/register', 'POST', registration(), { 'X-CSRF-Token': csrf });
   const ok = await call('/api/quotes', 'POST', quote(app, { requestKey: 'req-aaaaaaaaaaaaaaaa2' }), { 'X-CSRF-Token': csrf });
   assert.equal(ok.status, 201, JSON.stringify(ok.data));
   const row = app.backend.db.prepare('SELECT member_id FROM quotes WHERE id=?').get(ok.data.id);
   assert.ok(row.member_id);
-  const profile = (await call('/api/member/me')).data.member;
-  assert.equal(profile.company, 'บริษัท ก'); assert.equal(profile.phone, '0812345678');
   const mine = (await call('/api/member/quotes')).data.quotes;
   assert.equal(mine.length, 1); assert.equal(mine[0].id, ok.data.id); assert.equal(mine[0].pieces, 2);
   const view = await call('/api/quote/' + ok.data.id);
@@ -134,9 +144,8 @@ test('quote requests require a member session and CSRF, then link to the member 
   assert.equal((await call('/api/quote/' + ok.data.id.replace(/.$/, c => c === 'A' ? 'B' : 'A'))).status, 404);
 }));
 
-test("a member cannot open or accept another member's quote by id", () => fixture(async ({ app, call, login, googleFetch }) => {
-  await login();
-  const csrf = (await call('/api/member/me')).data.csrf;
+test("a member cannot open or accept another member's quote by id", () => fixture(async ({ app, call, login }) => {
+  const csrf = await signUp(call, login);
   const made = await call('/api/quotes', 'POST', quote(app, { requestKey: 'req-bbbbbbbbbbbbbbbb1' }), { 'X-CSRF-Token': csrf });
   await call('/api/member/logout', 'POST', {}, { 'X-CSRF-Token': csrf });
   assert.equal((await call('/api/quote/' + made.data.id)).status, 401);
@@ -145,13 +154,34 @@ test("a member cannot open or accept another member's quote by id", () => fixtur
   assert.equal((await call('/api/quote/' + made.data.id)).status, 404);
 }));
 
-test('profile update, logout and account deletion', () => fixture(async ({ app, call, login }) => {
+test('registration validates every field and stores the quotation address; profile edits keep the same rules', () => fixture(async ({ app, call, login }) => {
   await login();
-  const csrf = (await call('/api/member/me')).data.csrf;
-  assert.equal((await call('/api/member/profile', 'PUT', { company: 'X' })).status, 403);
-  const saved = await call('/api/member/profile', 'PUT', { name: 'ชื่อใหม่', company: 'บริษัท', phone: '029999999', address: 'ที่อยู่' }, { 'X-CSRF-Token': csrf });
-  assert.equal(saved.status, 200); assert.equal(saved.data.name, 'ชื่อใหม่');
-  assert.equal((await call('/api/member/profile', 'PUT', { phone: '12' }, { 'X-CSRF-Token': csrf })).status, 400);
+  const csrf = (await call('/api/member/me')).data.csrf, h = { 'X-CSRF-Token': csrf };
+  assert.equal((await call('/api/member/register', 'POST', registration())).status, 403, 'csrf required');
+  assert.equal((await call('/api/member/profile', 'PUT', registration(), h)).status, 403, 'profile locked until registered');
+  const bad = [{ name: '' }, { phone: '12' }, { phone: 'abc-defg-hijk' }, { account_type: 'x' }, { company: '' }, { tax_id: '123' }, { address: 'สั้น' }, { accept: false }, { accept: undefined }];
+  for (const extra of bad) assert.equal((await call('/api/member/register', 'POST', registration(extra), h)).status, 400, JSON.stringify(extra));
+  assert.equal(app.backend.db.prepare('SELECT registered_at FROM members').get().registered_at, null, 'nothing saved by the failed attempts');
+  const ok = await call('/api/member/register', 'POST', registration({ company_en: 'ABC Co., Ltd.', tax_id: '0 1055-61234567' }), h);
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.equal(ok.data.registered, true); assert.equal(ok.data.tax_id, '0105561234567'); assert.match(ok.data.address, /ปทุมธานี/);
+  const row = app.backend.db.prepare('SELECT registered_at,consent_at,consent_version FROM members').get();
+  assert.ok(row.registered_at && row.consent_at && row.consent_version);
+  const individual = await call('/api/member/profile', 'PUT', registration({ account_type: 'individual', company: 'ignored', tax_id: '1234567890123', name: 'ชื่อใหม่' }), h);
+  assert.equal(individual.status, 200);
+  assert.equal(individual.data.company, ''); assert.equal(individual.data.tax_id, ''); assert.equal(individual.data.name, 'ชื่อใหม่');
+  assert.equal((await call('/api/member/profile', 'PUT', registration({ phone: '12' }), h)).status, 400);
+}));
+
+test('a name the member chose is not overwritten by their Google name on the next sign-in', () => fixture(async ({ app, call, login }) => {
+  const csrf = await signUp(call, login, { name: 'ชื่อที่ฉันตั้งเอง' });
+  await call('/api/member/logout', 'POST', {}, { 'X-CSRF-Token': csrf });
+  await login();
+  assert.equal((await call('/api/member/me')).data.member.name, 'ชื่อที่ฉันตั้งเอง');
+}));
+
+test('logout and account deletion keep the quote but unlink it', () => fixture(async ({ app, call, login }) => {
+  const csrf = await signUp(call, login);
   const made = await call('/api/quotes', 'POST', quote(app, { requestKey: 'req-cccccccccccccccc1' }), { 'X-CSRF-Token': csrf });
   assert.equal((await call('/api/member/account', 'DELETE', { confirm: true }, { 'X-CSRF-Token': csrf })).status, 200);
   assert.equal(app.backend.db.prepare('SELECT COUNT(*) n FROM members').get().n, 0);
@@ -195,3 +225,41 @@ test('shop page carries the login gate and the cart page hints at sign-in', () =
   assert.ok(read('public/quotation-cart-page.js').includes('quotation-login-note'));
   assert.ok(read('public/quote.js').includes('BB-'));
 });
+
+test('failed sign-ins log a reason (no secrets) so they can be diagnosed from the server log', async t => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const reasons = () => warn.mock.calls.map(c => c.arguments.slice(1).join(" ")).join('\n');
+  // Google rejects the token request (e.g. wrong client secret)
+  await fixture(async ({ raw, jar, googleFetch }) => {
+    googleFetch.override = { ok: false, status: 401, json: async () => ({ error: 'invalid_client', error_description: 'Unauthorized' }) };
+    const to = new URL((await raw('/auth/google/start')).headers.get('location'));
+    googleFetch.nonce = to.searchParams.get('nonce');
+    const cb = await raw('/auth/google/callback?code=c&state=' + to.searchParams.get('state'));
+    assert.equal(cb.headers.get('location'), '/account?login=failed');
+  }, { overrideFetch: true });
+  assert.match(reasons(), /token-endpoint-http-401 - invalid_client: Unauthorized/);
+  assert.match(reasons(), /redirect_uri sent: http:\/\/127\.0\.0\.1:\d+\/auth\/google\/callback/);
+  assert.ok(!/shh|code=c/.test(reasons()), 'no secret or auth code in the log');
+  // browser did not send the state cookie
+  warn.mock.resetCalls();
+  await fixture(async ({ raw, jar }) => {
+    const to = new URL((await raw('/auth/google/start')).headers.get('location'));
+    delete jar.bb_oauth;
+    await raw('/auth/google/callback?code=c&state=' + to.searchParams.get('state'));
+  });
+  assert.match(reasons(), /state-cookie-missing/);
+  // bad id_token claim
+  warn.mock.resetCalls();
+  await fixture(async ({ login }) => { await login(); }, { claimsFor: () => ({ aud: 'someone-else' }) });
+  assert.match(reasons(), /id-token-rejected - bad audience/);
+});
+
+test('registration page, shared form script and gate for unregistered members are in place', () => fixture(async ({ origin }) => {
+  const html = await (await fetch(origin + '/register')).text();
+  assert.ok(html.includes('/member-form.js') && html.includes('/register.js') && html.includes('02 กรอกข้อมูลสมาชิก') && html.includes('data-account-link'));
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const form = read('public/member-form.js');
+  for (const needle of ['เลขประจำตัวผู้เสียภาษี', 'ที่อยู่สำหรับใบเสนอราคา / จัดส่ง', 'ข้อมูลไม่ถูกต้อง', 'account_type', 'นโยบายความเป็นส่วนตัว']) assert.ok(form.includes(needle), needle);
+  assert.ok(read('public/account.js').includes('MemberForm.html') && read('public/account.html').includes('/member-form.js'));
+  assert.ok(read('public/shop.js').includes('unregistered') && read('public/shop.js').includes('/register?next='));
+}));

@@ -16,10 +16,11 @@
   }
 
   async function memberView(me) {
+    if (!me.member.registered) { location.replace('/register?next=' + encodeURIComponent('/account')); return; }
     csrf = me.csrf;
     const m = me.member, { quotes } = await api('/api/member/quotes');
     view.innerHTML = `<section class="card account-head">${m.picture ? `<img class="account-avatar" src="${escape(m.picture)}" alt="" referrerpolicy="no-referrer">` : '<span class="account-avatar account-initial" aria-hidden="true">' + escape(m.name.slice(0, 1)) + '</span>'}<div><h2>${escape(m.name)}</h2><p class="muted">${escape(m.email)}</p></div><button type="button" class="secondary" id="logout">ออกจากระบบ</button></section>
-<section class="card" style="margin-top:20px"><h2>ข้อมูลติดต่อ</h2><p class="muted small">ใช้กรอกฟอร์มขอใบเสนอราคาให้อัตโนมัติ</p><form id="profile-form" novalidate><div class="fields"><label>ชื่อผู้ติดต่อ<input name="name" maxlength="120" value="${escape(m.name)}"></label><label>บริษัท<input name="company" maxlength="160" value="${escape(m.company)}" autocomplete="organization"></label><label>โทรศัพท์<input name="phone" type="tel" maxlength="40" value="${escape(m.phone)}" autocomplete="tel"></label><label class="full">ที่อยู่สำหรับใบเสนอราคา / จัดส่ง<textarea name="address" maxlength="1200" autocomplete="street-address">${escape(m.address)}</textarea></label></div><div id="profile-msg" role="status" hidden></div><button type="submit" class="btn">บันทึกข้อมูล</button></form></section>
+<section class="card" style="margin-top:20px"><h2>ข้อมูลสมาชิก</h2><p class="muted small">ข้อมูลนี้ใช้กรอกฟอร์มขอใบเสนอราคาให้อัตโนมัติ</p><div id="profile-box">${MemberForm.html(m, { submitLabel: 'บันทึกข้อมูล' })}</div><div id="profile-msg" role="status" hidden></div></section>
 <section class="card" style="margin-top:20px"><h2>ประวัติคำขอใบเสนอราคา</h2>${quotes.length ? '<p class="muted small">กดเลขรายการเพื่อดูรายละเอียดและยืนยันสั่งซื้อ</p>' +  `<div class="table-wrap"><table><thead><tr><th>เลขรายการ</th><th>วันที่</th><th>รายการ</th><th>สถานะ</th></tr></thead><tbody>${quotes.map(q => `<tr><td><a href="/quote#${encodeURIComponent(q.id)}">${escape(q.id)}</a></td><td class="small">${date(q.created_at)}</td><td>${q.count} รายการ<br><span class="small muted">${q.pieces.toLocaleString('th-TH')} ชิ้น</span></td><td>${pill(q.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีคำขอ</p><a class="btn" href="/products">เลือกสินค้า →</a>'}</section>
 <section class="card" style="margin-top:20px"><h2>ข้อมูลส่วนบุคคลของคุณ</h2><p class="muted small">คุณขอลบบัญชีได้ตลอดเวลา เราจะลบข้อมูลสมาชิกของคุณ (ชื่อ อีเมล รูป และข้อมูลติดต่อที่บันทึกไว้) ส่วนคำขอใบเสนอราคาและคำสั่งซื้อที่เกิดขึ้นแล้วจะยังเก็บไว้เป็นหลักฐานทางธุรกิจแต่ไม่ผูกกับบัญชีของคุณอีก อ่านรายละเอียดใน<a href="/privacy">นโยบายความเป็นส่วนตัว</a></p><button type="button" class="danger" id="delete-account">ลบบัญชีของฉัน</button></section>`;
     document.querySelector('#logout').onclick = async () => { try { await api('/api/member/logout', 'POST', {}); } catch { /* already signed out */ } location.href = '/account'; };
@@ -27,13 +28,14 @@
       if (!confirm('ลบบัญชีนี้ถาวร? ข้อมูลสมาชิกของคุณจะถูกลบและกู้คืนไม่ได้')) return;
       try { await api('/api/member/account', 'DELETE', { confirm: true }); location.href = '/account'; } catch (e) { showError(e.message); }
     };
-    const form = document.querySelector('#profile-form'), msg = document.querySelector('#profile-msg');
-    form.onsubmit = async e => {
-      e.preventDefault(); const button = form.querySelector('button'); button.disabled = true; msg.hidden = true;
-      try { await api('/api/member/profile', 'PUT', Object.fromEntries(new FormData(form))); msg.hidden = false; msg.className = 'notice success'; msg.textContent = 'บันทึกข้อมูลแล้ว'; }
-      catch (error) { msg.hidden = false; msg.className = 'notice error'; msg.textContent = error.message; }
-      finally { button.disabled = false; }
-    };
+    const msg = document.querySelector('#profile-msg');
+    MemberForm.bind(document.querySelector('#member-form'), {
+      register: false,
+      onSubmit: async values => {
+        await api('/api/member/profile', 'PUT', values);
+        msg.hidden = false; msg.className = 'notice success'; msg.textContent = 'บันทึกข้อมูลแล้ว';
+      }
+    });
   }
 
   async function load() {

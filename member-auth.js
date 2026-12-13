@@ -43,6 +43,11 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
     CREATE TABLE IF NOT EXISTS oauth_states(hash TEXT PRIMARY KEY,verifier TEXT NOT NULL,nonce TEXT NOT NULL,next TEXT NOT NULL,expires INTEGER NOT NULL);
   `);
 
+  for (const [name, definition] of Object.entries({ registered_at: 'TEXT', account_type: "TEXT NOT NULL DEFAULT 'corporate'", company_en: "TEXT NOT NULL DEFAULT ''", tax_id: "TEXT NOT NULL DEFAULT ''", consent_version: "TEXT NOT NULL DEFAULT ''" })) {
+    if (!all('PRAGMA table_info(members)').some(c => c.name === name)) db.exec(`ALTER TABLE members ADD COLUMN ${name} ${definition}`);
+  }
+  const CONSENT_VERSION = '2026-12';
+
   const clientId = String(options.googleClientId ?? process.env.GOOGLE_CLIENT_ID ?? '').trim();
   const clientSecret = String(options.googleClientSecret ?? process.env.GOOGLE_CLIENT_SECRET ?? '').trim();
   const enabled = !!(clientId && clientSecret);
@@ -53,7 +58,7 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
   const setCookie = (res, name, value, maxAge, cookiePath) => res.appendHeader('Set-Cookie', `${name}=${value}; HttpOnly; SameSite=Lax; Path=${cookiePath}; Max-Age=${maxAge}${secure}`);
   const redirect = (res, location) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); res.end(); };
 
-  const profile = m => ({ id: m.id, email: m.email, name: m.name, picture: m.picture, company: m.company, phone: m.phone, address: m.address });
+  const profile = m => ({ id: m.id, email: m.email, name: m.name, picture: m.picture, account_type: m.account_type, company: m.company, company_en: m.company_en, tax_id: m.tax_id, phone: m.phone, address: m.address, registered: !!m.registered_at });
 
   function session(req) {
     if (!enabled) return null;
@@ -106,17 +111,34 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
     const existing = get('SELECT * FROM members WHERE google_sub=?', c.sub);
     if (existing) {
       if (existing.status !== 'active') return null;
-      run('UPDATE members SET email=?,name=?,picture=?,last_login_at=? WHERE id=?', email, name, picture, now(), existing.id);
+      run('UPDATE members SET email=?,name=CASE WHEN registered_at IS NULL THEN ? ELSE name END,picture=?,last_login_at=? WHERE id=?', email, name, picture, now(), existing.id);
       return existing.id;
     }
     const id = 'm-' + randomBytes(8).toString('hex');
     run('INSERT INTO members(id,google_sub,email,name,picture,consent_at,created_at,last_login_at) VALUES(?,?,?,?,?,?,?,?)', id, c.sub, email, name, picture, now(), now(), now());
-    audit(email, 'member.registered', id);
+    audit(email, 'member.created', id);
     return id;
+  }
+
+  // Same rules as public/member-form.js (the browser checks first, this is the backstop).
+  function cleanMemberInput(b, { needAccept }) {
+    const str = (v, max, label) => { if (v === undefined || v === null) return ''; if (typeof v !== 'string' || v.length > max) fail('ข้อมูล' + label + 'ยาวเกินกำหนดหรือไม่ถูกต้อง'); return v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim(); };
+    const type = b.account_type === 'individual' ? 'individual' : b.account_type === 'corporate' ? 'corporate' : fail('กรุณาเลือกประเภทผู้สั่งซื้อ');
+    const name = str(b.name, 120, 'ชื่อ'); if (!name) fail('กรุณากรอกชื่อ-นามสกุล');
+    const phone = str(b.phone, 40, 'เบอร์โทรศัพท์'); if (!phone) fail('กรุณากรอกโทรศัพท์ติดต่อ');
+    if (!/^[0-9+\-()#\s.,\/]+$/.test(phone) || phone.replace(/\D/g, '').length < 8) fail('เบอร์โทรศัพท์ต้องมีอย่างน้อย 8 หลัก และใช้ได้เฉพาะตัวเลขกับเครื่องหมายทั่วไป');
+    let company = str(b.company, 160, 'ชื่อบริษัท'), companyEn = str(b.company_en, 160, 'ชื่อบริษัท (อังกฤษ)'), taxId = str(b.tax_id, 30, 'เลขประจำตัวผู้เสียภาษี').replace(/[\s-]/g, '');
+    if (type === 'corporate') { if (!company) fail('กรุณากรอกชื่อบริษัท / องค์กร (ไทย)'); } else { company = ''; companyEn = ''; taxId = ''; }
+    if (taxId && !/^\d{13}$/.test(taxId)) fail('เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก');
+    const address = str(b.address, 1200, 'ที่อยู่'); if (address.length < 10) fail('กรุณากรอกที่อยู่สำหรับใบเสนอราคา / จัดส่งให้ครบถ้วน');
+    if (needAccept && b.accept !== true) fail('กรุณายอมรับนโยบายความเป็นส่วนตัวก่อนลงทะเบียน');
+    return { name, phone, type, company, companyEn, taxId, address };
   }
 
   async function auth(req, res, url) {
     const fail302 = reason => redirect(res, '/account?login=' + reason);
+    // Log WHY a sign-in failed (never codes, tokens, secrets or e-mail addresses) so it can be fixed from the Railway logs.
+    const refuse = (code, detail) => { console.warn('[member-auth] sign-in failed:', code + (detail ? ' - ' + detail : '')); return fail302('failed'); };
     try {
       if (!enabled) return fail302('unavailable');
       if (url.pathname === '/auth/google/start') {
@@ -134,25 +156,33 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
         if (url.searchParams.get('error')) return fail302(url.searchParams.get('error') === 'access_denied' ? 'cancelled' : 'failed');
         const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
         const cookieState = cookieValue(req, 'bb_oauth');
-        if (!/^[a-f0-9]{48}$/.test(state) || !code || code.length > 2048 || !sameString(cookieState, state)) return fail302('failed');
+        if (!/^[a-f0-9]{48}$/.test(state) || !code || code.length > 2048) return refuse('bad-callback-parameters');
+        if (!cookieState) return refuse('state-cookie-missing', 'the browser did not send the bb_oauth cookie');
+        if (!sameString(cookieState, state)) return refuse('state-cookie-mismatch');
         const record = get('SELECT * FROM oauth_states WHERE hash=? AND expires>?', hash(state), Date.now());
         run('DELETE FROM oauth_states WHERE hash=?', hash(state)); // one-time use
-        if (!record) return fail302('failed');
+        if (!record) return refuse('state-unknown-or-expired');
         const response = await doFetch(TOKEN_URL, {
           method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(10000),
           body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: originOf(req) + '/auth/google/callback', grant_type: 'authorization_code', code_verifier: record.verifier }).toString()
         });
-        if (!response.ok) return fail302('failed');
+        if (!response.ok) {
+          let google = {}; try { google = await response.json(); } catch { /* not JSON */ }
+          return refuse('token-endpoint-http-' + response.status, [google.error, google.error_description].filter(v => typeof v === 'string').join(': ').slice(0, 200) + ' (redirect_uri sent: ' + originOf(req) + '/auth/google/callback)');
+        }
         const tokens = await response.json();
-        const claims = idTokenClaims(tokens.id_token, record.nonce);
+        let claims;
+        try { claims = idTokenClaims(tokens.id_token, record.nonce); } catch (error) { return refuse('id-token-rejected', error.message); }
         const memberId = upsertMember(claims);
-        if (!memberId) return fail302('blocked');
+        if (!memberId) { console.warn('[member-auth] sign-in refused: member is blocked'); return fail302('blocked'); }
         startSession(res, memberId);
         audit(claims.email.toLowerCase(), 'member.login', memberId);
-        return redirect(res, record.next);
+        const registered = !!get('SELECT registered_at FROM members WHERE id=?', memberId).registered_at;
+        return redirect(res, registered ? record.next : '/register?next=' + encodeURIComponent(record.next));
       }
       return fail302('failed');
     } catch (error) {
+      console.warn('[member-auth] sign-in error:', error && error.name, error && error.message);
       if (!res.headersSent) fail302('failed');
       return true;
     }
@@ -173,12 +203,21 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
       send(res, 200, { ok: true });
       return true;
     }
+    if (p === '/api/member/register' && m === 'POST') {
+      const s = requireSession(req, true), v = cleanMemberInput(await body(req, 20000), { needAccept: true });
+      transaction(() => {
+        run('UPDATE members SET name=?,phone=?,account_type=?,company=?,company_en=?,tax_id=?,address=? WHERE id=?', v.name, v.phone, v.type, v.company, v.companyEn, v.taxId, v.address, s.member.id);
+        if (!s.member.registered_at) run('UPDATE members SET registered_at=?,consent_at=?,consent_version=? WHERE id=?', now(), now(), CONSENT_VERSION, s.member.id);
+      });
+      if (!s.member.registered_at) audit(s.member.email, 'member.registered', s.member.id);
+      send(res, 200, profile(get('SELECT * FROM members WHERE id=?', s.member.id)));
+      return true;
+    }
     if (p === '/api/member/profile' && m === 'PUT') {
-      const s = requireSession(req, true), b = await body(req, 20000);
-      const text = (v, max) => { if (v === undefined || v === null) return ''; if (typeof v !== 'string' || v.length > max) fail('ข้อมูลยาวเกินกำหนดหรือไม่ถูกต้อง'); return v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim(); };
-      const name = text(b.name, 120) || s.member.name, company = text(b.company, 160), phone = text(b.phone, 40), address = text(b.address, 1200);
-      if (phone && phone.replace(/\D/g, '').length < 8) fail('เบอร์โทรศัพท์ต้องมีอย่างน้อย 8 หลัก');
-      run('UPDATE members SET name=?,company=?,phone=?,address=? WHERE id=?', name, company, phone, address, s.member.id);
+      const s = requireSession(req, true);
+      if (!s.member.registered_at) fail('กรุณาลงทะเบียนข้อมูลสมาชิกก่อน', 403);
+      const v = cleanMemberInput(await body(req, 20000), { needAccept: false });
+      run('UPDATE members SET name=?,phone=?,account_type=?,company=?,company_en=?,tax_id=?,address=? WHERE id=?', v.name, v.phone, v.type, v.company, v.companyEn, v.taxId, v.address, s.member.id);
       send(res, 200, profile(get('SELECT * FROM members WHERE id=?', s.member.id)));
       return true;
     }
@@ -211,7 +250,7 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
   async function admin(req, res, url, s) {
     const p = url.pathname, m = req.method;
     if (p === '/api/admin/members' && m === 'GET') {
-      send(res, 200, { enabled, members: all('SELECT id,email,name,company,phone,status,created_at,last_login_at,(SELECT COUNT(*) FROM quotes WHERE quotes.member_id=members.id) AS quotes FROM members ORDER BY last_login_at DESC LIMIT 1000') });
+      send(res, 200, { enabled, members: all('SELECT id,email,name,company,company_en,tax_id,account_type,phone,status,registered_at,created_at,last_login_at,(SELECT COUNT(*) FROM quotes WHERE quotes.member_id=members.id) AS quotes FROM members ORDER BY last_login_at DESC LIMIT 1000') });
       return true;
     }
     const match = p.match(/^\/api\/admin\/members\/(m-[a-f0-9]{16})$/);
