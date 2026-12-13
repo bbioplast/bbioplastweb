@@ -303,3 +303,18 @@ test('registration and account pages load the address table and widget', () => {
     assert.ok(html.includes('/vendor/thai-address-data.js') && html.includes('/thai-address.js') && html.indexOf('/thai-address.js') < html.indexOf('/member-form.js'), page);
   }
 });
+
+test('member pages use the same fonts, container and page structure as the rest of the site', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '../public', f), 'utf8');
+  for (const page of ['register.html', 'account.html', 'privacy.html', 'shop.html', 'quote.html']) {
+    const html = read(page);
+    assert.ok(html.includes('fonts.googleapis.com/css2?family=Noto+Sans+Thai'), page + ' loads Noto Sans Thai');
+    assert.ok(html.includes('quotation-cart-page') && html.includes('class="container"'), page + ' uses the cart page layout');
+    assert.ok(html.includes('<!-- shared-site-header -->'), page + ' uses the shared header');
+    assert.ok(!html.includes('class="topbar"'), page + ' has no old admin-style top bar');
+  }
+  assert.ok(read('quote.html').includes('/style.css'));
+  const css = read('quotation-cart.css');
+  assert.match(css, /\.member-page \.btn,\.member-page \.form-submit\{[^}]*linear-gradient\(115deg,#087eed,#0062d4\)/);
+  assert.match(css, /\.member-page \.card\{[^}]*border-radius:13px/);
+});

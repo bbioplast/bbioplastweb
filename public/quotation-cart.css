@@ -92,3 +92,21 @@
 .ta-list li:last-child{border-bottom:0}
 .ta-list li b{color:#101828}
 .ta-list li.is-active,.ta-list li:hover{background:#eaf3ff}
+
+/* Member pages (register, account, checkout contact form, quote tracking, privacy) share the cart page look */
+.member-narrow{max-width:900px}
+.member-page .card{border:1px solid #dfe8f2;border-radius:13px;padding:24px;box-shadow:none}
+.member-page .btn,.member-page .form-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 23px;border:1px solid transparent;border-radius:6px;background:linear-gradient(115deg,#087eed,#0062d4);color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:filter .2s}
+.member-page .btn:hover,.member-page .form-submit:hover{filter:brightness(.94)}
+.member-page .btn:disabled{opacity:.6;cursor:not-allowed}
+.member-page #shop-title{margin:10px 0;font-size:clamp(25px,4vw,36px);line-height:1.4}
+.member-page .quotation-cart-heading+*{margin-top:0}
+.member-page h2{color:#082a5a}
+.card.legal-page{max-width:860px;padding:28px 32px;line-height:1.8}
+.card.legal-page h2{margin-top:26px;font-size:20px}
+.card.legal-page h2:first-of-type{margin-top:18px}
+@media(max-width:600px){.card.legal-page{padding:20px 18px}}
+.member-page.quote-page{max-width:none}
+.member-page.quote-page #quote-view,.member-page.quote-page #quote-error{max-width:900px}
+.member-page.account-page,.member-page.register-page{max-width:none}
+.member-page #login-gate,.member-page #checkout-section,.member-page #request-success{max-width:900px}
