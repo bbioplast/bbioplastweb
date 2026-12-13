@@ -256,10 +256,19 @@ test('failed sign-ins log a reason (no secrets) so they can be diagnosed from th
 
 test('registration page, shared form script and gate for unregistered members are in place', () => fixture(async ({ origin }) => {
   const html = await (await fetch(origin + '/register')).text();
-  assert.ok(html.includes('/member-form.js') && html.includes('/register.js') && html.includes('02 กรอกข้อมูลสมาชิก') && html.includes('data-account-link'));
+  assert.ok(html.includes('/member-form.js') && html.includes('/register.js') && html.includes('02 กรอกข้อมูลสมาชิก') && html.includes('03 ตรวจสอบข้อมูล') && html.includes('04 ลงทะเบียนเสร็จสิ้น') && html.includes('data-account-link'));
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const form = read('public/member-form.js');
   for (const needle of ['เลขประจำตัวผู้เสียภาษี', 'ที่อยู่สำหรับใบเสนอราคา / จัดส่ง', 'ข้อมูลไม่ถูกต้อง', 'account_type', 'นโยบายความเป็นส่วนตัว']) assert.ok(form.includes(needle), needle);
   assert.ok(read('public/account.js').includes('MemberForm.html') && read('public/account.html').includes('/member-form.js'));
   assert.ok(read('public/shop.js').includes('unregistered') && read('public/shop.js').includes('/register?next='));
 }));
+
+test('the review page is a separate history entry and nothing is saved until the member confirms', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../public/register.js'), 'utf8');
+  assert.ok(js.includes("history.pushState({ step: 'review' }, '', '#review')") && js.includes("addEventListener('popstate'"));
+  const submit = js.slice(js.indexOf('MemberForm.bind('), js.indexOf('const summaryRow'));
+  assert.ok(!submit.includes("api('/api/member/register'"), 'the form submit only moves to the review page');
+  assert.ok(js.slice(js.indexOf('review-confirm')).includes("api('/api/member/register', 'POST'"), 'confirm button saves');
+  assert.ok(js.includes('แก้ไขข้อมูล') && js.includes('ยืนยันและลงทะเบียน'));
+});

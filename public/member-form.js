@@ -42,7 +42,7 @@ ${row('tax_id', 'เลขประจำตัวผู้เสียภาษ
 <section class="form-section"><h2>ที่อยู่สำหรับใบเสนอราคา / จัดส่ง</h2>
 ${row('address', 'ที่อยู่', `<textarea id="mf-address" name="address" rows="4" maxlength="1200" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์">${escape(m.address)}</textarea>`, { required: true, hint: 'ระบบจะบันทึกไว้และกรอกให้อัตโนมัติทุกครั้งที่ขอใบเสนอราคา แก้ไขได้ที่หน้า "บัญชีของฉัน"' })}
 </section>
-${register ? `<section class="form-section consent" data-row="accept"><label class="consent-label"><input type="checkbox" id="mf-accept" name="accept"> <span>ข้าพเจ้ายอมรับ<a href="/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> และยินยอมให้ บี แอนด์ บี ไบโอพลาสเทค เก็บและใช้ข้อมูลข้างต้นเพื่อจัดทำใบเสนอราคาและติดต่อกลับ</span></label><p class="field-error" id="mf-err-accept" hidden></p></section>` : ''}
+${register ? `<section class="form-section consent" data-row="accept"><label class="consent-label"><input type="checkbox" id="mf-accept" name="accept" ${m.accept ? 'checked' : ''}> <span>ข้าพเจ้ายอมรับ<a href="/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> และยินยอมให้ บี แอนด์ บี ไบโอพลาสเทค เก็บและใช้ข้อมูลข้างต้นเพื่อจัดทำใบเสนอราคาและติดต่อกลับ</span></label><p class="field-error" id="mf-err-accept" hidden></p></section>` : ''}
 <button type="submit" class="btn form-submit">${escape(submitLabel)}</button>
 </form>`;
   }
