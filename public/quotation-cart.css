@@ -15,3 +15,27 @@
 .field-error{display:block;margin-top:6px;color:#b42318;font-size:13px;font-weight:600;line-height:1.5}
 .field-error::before{content:"⚠ "}
 .field-error[hidden]{display:none}
+
+/* Member sign-in (Google) */
+.header-account{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid #cfd8e3;border-radius:999px;color:#0b2a55;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.header-account[hidden]{display:none}
+.header-account:hover,.header-account:focus-visible{background:#f0f6ff}
+.header-account.signed-in{border-color:#0a6ce0;color:#0a6ce0}
+.google-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 20px;border:1px solid #747775;border-radius:10px;background:#fff;color:#1f1f1f;font:600 15px 'Noto Sans Thai',Tahoma,sans-serif;text-decoration:none;cursor:pointer}
+.google-btn:hover{background:#f6f9ff;box-shadow:0 1px 3px #0000002e}
+.google-btn:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
+.login-gate{text-align:left}
+.login-gate .google-btn{margin:12px 0 16px}
+.member-bar{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#eaf3ff;color:#0b2a55;font-size:14px}
+.link-button{padding:0;border:0;background:none;color:#0a6ce0;font:inherit;text-decoration:underline;cursor:pointer}
+.quotation-login-note{margin:12px 0 0;color:#0b2a55}
+.account-page .account-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.account-page .account-head>div{flex:1;min-width:0}
+.account-page .account-head h2{margin:0}
+.account-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#dce8f7}
+.account-initial{display:grid;place-items:center;font-size:24px;font-weight:700;color:#0a6ce0}
+.legal-page{max-width:760px;padding-block:32px 56px;line-height:1.8}
+.legal-page h2{margin-top:28px;font-size:20px}
+.account-page .account-head p{overflow-wrap:anywhere}
+.account-page .account-head .secondary{margin-left:auto}
+.account-page td a{font-weight:600;overflow-wrap:anywhere}
