@@ -49,7 +49,7 @@ const signUp = async (call, login, extra) => { await login(); const csrf = (awai
 test('login is advertised as off when Google is not configured, and quotes still work as guests', () => fixture(async ({ app, call, raw }) => {
   const me = await call('/api/member/me');
   assert.equal(me.data.enabled, false);
-  assert.equal((await raw('/auth/google/start')).headers.get('location'), '/account?login=unavailable');
+  assert.equal((await raw('/auth/google/start')).headers.get('location'), '/login?login=unavailable');
   assert.equal((await call('/api/quotes', 'POST', quote(app))).status, 201);
 }, { google: false }));
 
@@ -95,7 +95,7 @@ test('full login creates a member session, redirects to next, and exposes the pr
 test('state is single-use, bound to the browser cookie, and bad tokens are rejected', async () => {
   const bad = (label, claimsFor) => fixture(async ({ call, login }) => {
     const { cb } = await login();
-    assert.equal(cb.headers.get('location'), '/account?login=failed', label);
+    assert.equal(cb.headers.get('location'), '/login?login=failed', label);
     assert.equal((await call('/api/member/me')).data.member, null, label);
   }, { claimsFor });
   await bad('wrong audience', () => ({ aud: 'someone-else' }));
@@ -109,12 +109,12 @@ test('state is single-use, bound to the browser cookie, and bad tokens are rejec
     googleFetch.nonce = to.searchParams.get('nonce');
     const state = to.searchParams.get('state');
     delete jar.bb_oauth; // a different browser: no state cookie
-    assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/account?login=failed');
+    assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/login?login=failed');
     jar.bb_oauth = state;
     assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/register?next=%2Faccount', 'valid once');
     jar.bb_oauth = state;
-    assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/account?login=failed', 'replay');
-    assert.equal((await raw('/auth/google/callback?error=access_denied')).headers.get('location'), '/account?login=cancelled');
+    assert.equal((await raw('/auth/google/callback?code=c&state=' + state)).headers.get('location'), '/login?login=failed', 'replay');
+    assert.equal((await raw('/auth/google/callback?error=access_denied')).headers.get('location'), '/login?login=cancelled');
   });
 });
 
@@ -207,7 +207,7 @@ test('admin lists members and a blocked member cannot sign in or use a live sess
   jar.bb_member = memberCookie;
   assert.equal((await call('/api/member/me')).data.member, null, 'old cookie is dead');
   const { cb } = await login();
-  assert.equal(cb.headers.get('location'), '/account?login=blocked');
+  assert.equal(cb.headers.get('location'), '/login?login=blocked');
   const quotes = await call('/api/admin/quotes');
   assert.equal(quotes.status, 200);
 }));
@@ -225,7 +225,7 @@ test('account and privacy pages are served with the shared header; the header li
 test('shop page carries the login gate and the cart page hints at sign-in', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.ok(read('public/shop.html').includes('id="login-gate"') && read('public/shop.html').includes('นโยบายความเป็นส่วนตัว'));
-  assert.ok(read('public/shop.js').includes('googleButton(') && read('public/shop.js').includes('gated'));
+  assert.ok(read('public/shop.js').includes('/login?next=') && read('public/shop.js').includes('gated'));
   assert.ok(read('public/quotation-cart-page.js').includes('quotation-login-note'));
   assert.ok(read('public/quote.js').includes('BB-'));
 });
@@ -239,7 +239,7 @@ test('failed sign-ins log a reason (no secrets) so they can be diagnosed from th
     const to = new URL((await raw('/auth/google/start')).headers.get('location'));
     googleFetch.nonce = to.searchParams.get('nonce');
     const cb = await raw('/auth/google/callback?code=c&state=' + to.searchParams.get('state'));
-    assert.equal(cb.headers.get('location'), '/account?login=failed');
+    assert.equal(cb.headers.get('location'), '/login?login=failed');
   }, { overrideFetch: true });
   assert.match(reasons(), /token-endpoint-http-401 - invalid_client: Unauthorized/);
   assert.match(reasons(), /redirect_uri sent: http:\/\/127\.0\.0\.1:\d+\/auth\/google\/callback/);

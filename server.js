@@ -9,7 +9,7 @@ function createServer(options = {}) {
   const backend = createBackend(options);
   const renderer = require('./cms-render')({ db: backend.db, cms: backend.cms });
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml' };
-  const aliases = new Set(['/admin', '/shop', '/quote', '/products', '/blog', '/contact', '/works', '/quotation-cart', '/account', '/privacy', '/register']);
+  const aliases = new Set(['/admin', '/shop', '/quote', '/products', '/blog', '/contact', '/works', '/quotation-cart', '/account', '/privacy', '/register', '/login', '/signup', '/forgot']);
   const assets = new Map();
   const pages = new Map();
   const changeCount = backend.db.prepare('SELECT total_changes() AS value');
@@ -56,7 +56,7 @@ function createServer(options = {}) {
       res.end(req.method === 'HEAD' ? undefined : xml);
       return;
     }
-    if (aliases.has(pathname)) pathname += '.html';
+    if (aliases.has(pathname)) pathname = (pathname === '/signup' || pathname === '/forgot' ? '/login' : pathname) + '.html';
     let post, work, product, related, categoryName;
     const productMatch = pathname.match(/^\/products\/([^/]+)$/);
     if (productMatch) {
