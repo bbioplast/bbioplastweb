@@ -14,6 +14,8 @@ function dom(html){
  class Element{
   constructor(node){this.node=node;this.listeners=new Map();}
   get innerHTML(){return $(this.node).html();}set innerHTML(value){$(this.node).html(value);}
+  insertAdjacentHTML(position,html){$(this.node).append(html);}
+  focus(){}
   get textContent(){return $(this.node).text();}set textContent(value){$(this.node).text(value);}
   get value(){return $(this.node).attr('value')||'';}set value(value){$(this.node).attr('value',String(value));}
   get hidden(){return $(this.node).attr('hidden')!==undefined;}set hidden(value){if(value)$(this.node).attr('hidden','');else $(this.node).removeAttr('hidden');}
@@ -82,6 +84,18 @@ test('catalog indexed filtering preserves category, popular ordering and Thai se
  const sort=document.querySelector('#catalog-sort');sort.value='popular';sort.listeners.get('change')();assert.equal(document.querySelector('.catalog-item h3').textContent,'รุ่น 2');
  const search=document.querySelector('#catalog-search');search.value='ระบบลม';search.listeners.get('input')();assert.equal(document.querySelectorAll('.catalog-item').length,2);
  const category=document.querySelector('[data-category="air"]');assert.equal(category.querySelector('.catalog-category-count').textContent,'2');
+});
+
+test('catalog shows 24 products at a time and the show-more button reveals the rest',async()=>{
+ const document=dom(fs.readFileSync(path.join(__dirname,'../public/products.html'),'utf8'));
+ const products=Array.from({length:60},(_,i)=>({id:'p-'+i,name:'รุ่น '+String(i).padStart(2,'0'),sku:'S'+i,description:'',category_id:'air',price:null,stock:null}));
+ const catalog={categories:[{id:'air',name:'ระบบลม'}],products};
+ run('catalog.js',{document,location:{search:''},URLSearchParams,QuoteCart:{setCatalog(){},money:()=>'',form:()=>''},fetch:async()=>({ok:true,json:async()=>catalog})});await tick();
+ const count=()=>document.querySelectorAll('.catalog-item').length,more=document.querySelector('#catalog-more'),button=more.querySelector('button');
+ assert.equal(count(),24);assert.equal(more.hidden,false);assert.equal(button.textContent,'แสดงเพิ่ม 24 รายการ');assert.match(more.querySelector('.catalog-more-status').textContent,/24 จาก 60/);
+ button.listeners.get('click')();assert.equal(count(),48);
+ button.listeners.get('click')();assert.equal(count(),60);assert.equal(button.hidden,true);assert.match(more.querySelector('.catalog-more-status').textContent,/60 จาก 60/);
+ const search=document.querySelector('#catalog-search');search.value='รุ่น 05';search.listeners.get('input')();assert.equal(count(),1);assert.equal(more.hidden,true);
 });
 
 test('failed quote submission rechecks cart readiness before enabling submit again',async()=>{

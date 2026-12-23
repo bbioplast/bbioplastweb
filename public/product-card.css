@@ -70,3 +70,13 @@
 /* On /products and the related list the add form sits inside the padded text block, so drop its own side margins to line up with the text edges. */
 .catalog-item-copy .quotation-add.compact{margin-left:0;margin-right:0;margin-bottom:14px}
 @media(max-width:650px){.catalog-item .catalog-item-copy .quotation-add.compact{margin:8px 0 10px}}
+
+/* "Show more" under the /products list */
+.catalog-more{display:flex;flex-direction:column;align-items:center;gap:12px;margin:28px 0 8px}
+.catalog-more[hidden]{display:none}
+.catalog-more-status{margin:0;font-size:14px;color:var(--pc-muted)}
+.catalog-more-btn{min-height:48px;padding:0 32px;border:1px solid #0a6ce0;border-radius:12px;background:#fff;color:#0a6ce0;font:600 15px 'Noto Sans Thai',Tahoma,sans-serif;cursor:pointer}
+.catalog-more-btn:hover{background:#f0f6ff}
+.catalog-more-btn:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
+.catalog-more-btn[hidden]{display:none}
+@media(max-width:650px){.catalog-more-btn{width:100%}}
