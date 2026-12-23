@@ -39,3 +39,24 @@
 .popular-card:only-child .quotation-add.compact{grid-column:1/-1}
 @media(max-width:580px){.popular-card:only-child .popular-image{aspect-ratio:1/1;min-height:0}.popular-card:only-child .popular-info{padding:18px 18px 4px}.popular-card:only-child h3{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.catalog-item,.popular-card,.pc-image-link img,.pc-open{transition:none}.catalog-item:hover,.popular-card:hover{transform:none}.catalog-item:hover .pc-image-link img,.popular-card:hover .pc-image-link img{transform:none}}
+
+/* Phones: two compact cards per row (photo, 2-line name, SKU, status pills, small add button). */
+@media(max-width:650px){
+  body .popular-grid,body .catalog-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .catalog-item,.popular-card{--pc-radius:14px}
+  .catalog-item:hover,.popular-card:hover{transform:none}
+  .pc-badges{top:8px;left:8px;gap:4px;max-width:calc(100% - 44px)}
+  .pc-pill{padding:5px 8px;font-size:10px;line-height:1.1}
+  .pc-open{top:8px;right:8px;width:30px;height:30px;font-size:14px}
+  .catalog-item-copy,.popular-info{padding:10px 10px 0}
+  .catalog-item-copy h3,.popular-info h3{margin:0 0 4px;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pc-meta .catalog-item-category,.pc-meta .popular-category{display:none}
+  .pc-meta .catalog-item-sku,.pc-meta .popular-sku{font-size:11px;overflow-wrap:anywhere}
+  .catalog-item-description,.popular-description{display:none}
+  .quotation-reference.pc-price{padding-top:6px;font-size:14px}
+  .catalog-item .quotation-add.compact,.popular-card .quotation-add.compact{margin:8px 10px 10px;gap:0}
+  .catalog-item .quotation-add.compact label,.popular-card .quotation-add.compact label{display:none}
+  .catalog-item .quotation-add.compact button,.popular-card .quotation-add.compact button{min-height:38px;padding:0 8px;border-radius:10px;font-size:13px;gap:6px}
+  .catalog-item .quotation-add.compact button svg,.popular-card .quotation-add.compact button svg{width:16px;height:16px}
+  .popular-card:only-child{grid-column:1/-1}
+}
