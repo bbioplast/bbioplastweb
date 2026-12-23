@@ -42,7 +42,7 @@
 
 /* Phones: two compact cards per row (photo, 2-line name, SKU, status pills, small add button). */
 @media(max-width:650px){
-  body .popular-grid,body .catalog-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body .popular-grid,body .catalog-results,body .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .catalog-item,.popular-card{--pc-radius:14px}
   .catalog-item:hover,.popular-card:hover{transform:none}
   .pc-badges{top:8px;left:8px;gap:4px;max-width:calc(100% - 44px)}
@@ -62,3 +62,11 @@
   .catalog-item .quotation-add.compact button svg,.popular-card .quotation-add.compact button svg{width:20px;height:20px}
   .popular-card:only-child{grid-column:1/-1}
 }
+
+/* /shop reuses the popular card; a single result must not take the big hero layout there */
+.shop-grid .popular-card:only-child{display:flex;grid-column:auto}
+.shop-grid .popular-card:only-child .popular-image{aspect-ratio:1/1;min-height:0;height:auto;border-right:0}
+.shop-grid .popular-card:only-child .popular-info{padding:18px 18px 4px}
+.shop-grid .popular-card:only-child h3{font-size:18px}
+.shop-grid{align-items:stretch}
+@media(max-width:650px){.shop-grid .popular-card:only-child .popular-info{padding:10px 10px 0}.shop-grid .popular-card:only-child h3{font-size:14px}.shop-grid .popular-card:only-child{grid-column:auto}}
