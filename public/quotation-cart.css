@@ -165,3 +165,4 @@
 .quote-heading .quote-status.shipped{background:#dff4f8;color:#0b6479}
 @media(max-width:640px){.quote-heading .quote-status{position:static;display:inline-block;margin:6px 0 10px}}
 @media print{.quote-heading .quote-status{box-shadow:none;border:1px solid #999}}
+.member-page .quote-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;max-width:900px}
