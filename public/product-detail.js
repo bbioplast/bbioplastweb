@@ -14,3 +14,13 @@
     });
   }).catch(() => { host.innerHTML = '<a class="button" href="/shop">ขอใบเสนอราคา</a>'; });
 })();
+
+(() => {
+  const main = document.querySelector('#product-main-image');
+  const thumbs = document.querySelectorAll('.product-thumb');
+  if (!main || !thumbs.length) return;
+  thumbs.forEach(button => button.addEventListener('click', () => {
+    main.src = button.dataset.full;
+    thumbs.forEach(other => other.setAttribute('aria-current', String(other === button)));
+  }));
+})();
