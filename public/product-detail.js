@@ -7,5 +7,10 @@
     if (!product) return;
     QuoteCart.setCatalog(catalog);
     host.innerHTML = QuoteCart.form(product, false);
+    document.querySelectorAll('[data-related-id]').forEach(card => {
+      const related = catalog.products.find(p => p.id === card.dataset.relatedId);
+      const slot = card.querySelector('[data-related-cart]');
+      if (related && slot) slot.outerHTML = QuoteCart.form(related, true);
+    });
   }).catch(() => { host.innerHTML = '<a class="button" href="/shop">ขอใบเสนอราคา</a>'; });
 })();

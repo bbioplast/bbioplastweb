@@ -13,8 +13,8 @@
 .product-detail-copy .quotation-add button{flex:1;min-height:52px;padding:0 18px;border-radius:12px;background:var(--pc-ink,#101828);color:#fff;font:600 16px 'Noto Sans Thai',Tahoma,sans-serif}
 .product-detail-copy .quotation-add button:hover{background:var(--pc-ink-hover,#1d2939)}
 .product-related{padding-block:0 56px}
-.product-related ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.product-related a{display:block;padding:14px 16px;border-radius:14px;background:#fff;box-shadow:0 1px 2px #1018280f,0 4px 14px #10182812;text-decoration:none;color:inherit}
-.product-related a:hover{box-shadow:0 2px 4px #1018280f,0 10px 24px #1018281c}
-.product-related small{display:block;opacity:.7}
+.product-related ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.product-related li{display:flex;min-width:0}.product-related li>.catalog-item{flex:1;min-width:0}
+@media(max-width:1050px){.product-related ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.product-related ul{gap:10px}}
 @media (max-width:760px){.product-detail{grid-template-columns:1fr}}
