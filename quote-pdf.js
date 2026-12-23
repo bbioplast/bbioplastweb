@@ -31,6 +31,10 @@ function quotePdf(quote, site = {}) {
     doc.registerFont('r', FONT); doc.registerFont('b', BOLD);
     const L = 36, R = 559, W = R - L, bottom = 800;
     const vatRate = Number(quote.vatRate) || 0;
+    // A request the team has not priced yet prints on the same template with the money left blank.
+    const priced = quote.items.every(i => i.unitPrice !== null && i.unitPrice !== undefined);
+    const signer = priced ? quote.signer : undefined;
+    const money = cents => priced ? baht(cents) : '-';
     const hasImages = quote.items.some(i => i.imageBuffer);
     const txt = (s, x, y, o = {}) => doc.text(s, x, y, { lineBreak: o.width !== undefined, ...o });
 
@@ -47,7 +51,7 @@ function quotePdf(quote, site = {}) {
     // ---- title band
     let y = 106;
     doc.rect(L, y, W, 26).fill(NAVY);
-    doc.font('b').fontSize(17).fillColor('#fff'); txt('ใบเสนอราคา', L + 8, y + 1);
+    doc.font('b').fontSize(17).fillColor('#fff'); txt(priced ? 'ใบเสนอราคา' : 'ใบเสนอราคา (รอเสนอราคา)', L + 8, y + 1);
     doc.font('b').fontSize(13); txt('QUOTATION', R - 148, y + 5, { width: 140, align: 'right' });
     y += 26;
 
@@ -55,7 +59,7 @@ function quotePdf(quote, site = {}) {
     const to = quote.company || quote.customer;
     const attn = quote.company ? quote.customer : '';
     const left = [['TO', to, true], ['', quote.address || '', false], ['Tel', [quote.phone, quote.fax && 'Fax: ' + quote.fax].filter(Boolean).join('      '), false], ['E-mail', quote.email, false], ['ATTN', attn, true]];
-    const right = [['REF', quote.ref || quote.id, true], ['DATE', shortDate(quote.updated_at), true], ['FROM', quote.signer?.name || '', true], ['', quote.signer?.name ? 'ผู้เสนอราคา' : '', false]];
+    const right = [['REF', quote.ref || quote.id, true], ['DATE', shortDate(quote.updated_at), true], ['FROM', signer?.name || '', true], ['', signer?.name ? 'ผู้เสนอราคา' : '', false]];
     doc.rect(L, y, W, 84).fill(PALE);
     let ly = y + 7; const lx = L + 8;
     for (const [label, value, strong] of left) {
@@ -104,8 +108,8 @@ function quotePdf(quote, site = {}) {
       doc.font('r').fontSize(10).fillColor(DEEP);
       txt(String(item.qty), c.qty[0], mid - 6, { width: c.qty[1], align: 'center' });
       txt(item.unit || 'ชิ้น', c.unit[0], mid - 6, { width: c.unit[1], align: 'center' });
-      txt(baht(item.unitPrice), c.price[0], mid - 6, { width: c.price[1] - 4, align: 'right' });
-      doc.font('b'); txt(baht(item.qty * item.unitPrice), c.amt[0], mid - 6, { width: c.amt[1] - 4, align: 'right' });
+      txt(money(item.unitPrice), c.price[0], mid - 6, { width: c.price[1] - 4, align: 'right' });
+      doc.font('b'); txt(money(item.qty * item.unitPrice), c.amt[0], mid - 6, { width: c.amt[1] - 4, align: 'right' });
       if (item.remark) { doc.font('r').fontSize(8).fillColor(MUTED); doc.text(item.remark, c.rem[0] + 3, y + 5, { width: c.rem[1] - 6 }); }
       y += rowH; doc.moveTo(L, y).lineTo(R, y).lineWidth(0.5).strokeColor(LINE).stroke();
     });
@@ -122,12 +126,12 @@ function quotePdf(quote, site = {}) {
     const tx = L + 220;
     for (const [label, value] of rows) {
       doc.font('r').fontSize(10).fillColor(MUTED); txt(label, tx + 8, y + 4, { width: 190 });
-      doc.font('b').fillColor(DEEP); txt(baht(value), tx + 200, y + 4, { width: R - tx - 208, align: 'right' });
+      doc.font('b').fillColor(DEEP); txt(money(value), tx + 200, y + 4, { width: R - tx - 208, align: 'right' });
       y += 20; doc.moveTo(tx, y).lineTo(R, y).lineWidth(0.5).strokeColor(LINE).stroke();
     }
     doc.rect(tx, y, R - tx, 28).fill(NAVY);
     doc.font('b').fontSize(12).fillColor('#fff'); txt('ราคารวมสุทธิ / Amount', tx + 8, y + 6, { width: 190 });
-    txt(baht(subtotal + vat), tx + 200, y + 6, { width: R - tx - 208, align: 'right' });
+    txt(priced ? baht(subtotal + vat) : 'รอเสนอราคา', tx + 200, y + 6, { width: R - tx - 208, align: 'right' });
     y += 28 + 16;
 
     // ---- remarks + signature
@@ -140,8 +144,8 @@ function quotePdf(quote, site = {}) {
     });
     if (quote.admin_note) { doc.font('r').fontSize(9.5).fillColor(DEEP); doc.text(`${terms.length + 1}. ${quote.admin_note}`, L + 4, y + 2, { width: 330 }); y = doc.y + 2; }
     doc.font('r').fontSize(9.5).fillColor(DEEP); txt('ขอแสดงความนับถือ', L + 360, top + 4, { width: 163, align: 'center' });
-    doc.font('b').fontSize(10); txt(`......${quote.signer?.name || '..............................'}......`, L + 360, top + 50, { width: 163, align: 'center' });
-    doc.font('r').fontSize(7.5).fillColor(MUTED); txt(quote.signer?.title || '', L + 360, top + 63, { width: 163, align: 'center' });
+    doc.font('b').fontSize(10); txt(`......${signer?.name || '..............................'}......`, L + 360, top + 50, { width: 163, align: 'center' });
+    doc.font('r').fontSize(7.5).fillColor(MUTED); txt(signer?.title || '', L + 360, top + 63, { width: 163, align: 'center' });
     y = Math.max(y, top + 80) + 10;
     doc.font('b').fontSize(10).fillColor(NAVY); txt('ทางบริษัทหวังเป็นอย่างยิ่งว่าจะได้รับการพิจารณาจากท่านในเร็ววันนี้', L, y);
     doc.end();
