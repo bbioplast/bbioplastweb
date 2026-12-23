@@ -139,3 +139,9 @@
 .auth-card .link-button:disabled{color:#8a9bb0;cursor:default}
 .gate-actions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
 @media(max-width:480px){.auth-card{padding:24px 18px;margin:12px auto 40px;border-radius:14px}}
+
+/* Register and account: one centred column, the register steps sit in a white card like the account sections */
+.member-page .quotation-cart-heading,.member-page #register-view,.member-page #account-view{max-width:900px;margin-left:auto;margin-right:auto}
+.member-page #register-view{background:#fff;border:1px solid #dfe8f2;border-radius:13px;padding:28px 32px;box-sizing:border-box}
+.member-page #register-view>.register-done{border:0;padding:0;border-radius:0}
+@media(max-width:640px){.member-page #register-view{padding:18px 16px}}

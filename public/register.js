@@ -26,7 +26,7 @@
         await api('/api/member/register', 'POST', { ...draft, accept: true });
         setStep(4);
         history.replaceState(null, '', location.pathname + location.search);
-        view.innerHTML = `<section class="card register-done"><p class="notice success">ลงทะเบียนเรียบร้อยแล้ว</p><h2>ยินดีต้อนรับ</h2><p class="muted">ข้อมูลของคุณถูกบันทึกแล้ว ตอนนี้ส่งคำขอใบเสนอราคาได้ทันที และแก้ไขข้อมูลได้ที่หน้า "บัญชีของฉัน"</p><a class="btn" href="${escape(next)}">${next === '/account' ? 'ไปที่บัญชีของฉัน' : 'ดำเนินการต่อ'} →</a></section>`;
+        view.innerHTML = `<section class="card register-done"><p class="notice success">ลงทะเบียนเรียบร้อยแล้ว</p><h2>ยินดีต้อนรับ</h2><p class="muted">ข้อมูลของคุณถูกบันทึกแล้ว ตอนนี้ส่งคำขอใบเสนอราคาได้ทันที และแก้ไขข้อมูลได้ที่หน้า "บัญชีของฉัน"</p><a class="btn" href="${next === '/account' ? '/products' : escape(next)}">${next === '/account' ? 'ไปหน้าร้านค้า' : 'ดำเนินการต่อ'} →</a></section>`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (error) {
         panel.hidden = false; panel.innerHTML = `<strong>ข้อมูลไม่ถูกต้อง</strong><p>${escape(error.message || 'บันทึกไม่สำเร็จ')}</p><p>กรุณากด "แก้ไขข้อมูล" เพื่อตรวจสอบอีกครั้ง</p>`;
