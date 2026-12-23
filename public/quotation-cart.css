@@ -184,3 +184,6 @@
 /* Header: signed-in member shown as a round avatar (first letter of the name, or the Google photo) */
 .header-account.avatar{width:42px;height:42px;padding:0;justify-content:center;flex:none;overflow:hidden;background:#dce8f7;border:1px solid #0a6ce0;color:#0a6ce0;font-size:18px;font-weight:700;line-height:1}
 .header-account.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Mobile header: keep the avatar next to the cart instead of floating between logo and cart */
+@media(max-width:650px){.header .header-account{margin-left:auto}.header .header-account+.header-cart{margin-left:0}.header .header-account[hidden]+.header-cart{margin-left:auto}}
