@@ -148,3 +148,5 @@
 
 .auth-hint{background:#eef4fb;border-radius:10px;padding:10px 12px;color:#0b2a55}
 .auth-hint a{color:#1d4ed8;font-weight:600}
+.register-done .account-link{color:#082a5a;font-weight:700;text-decoration:underline}
+.register-done .account-link:hover{color:#0062d4}
