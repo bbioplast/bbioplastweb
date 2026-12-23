@@ -27,3 +27,10 @@
 .product-thumb[aria-current=true]{border-color:#0a6ce0;opacity:1}
 .product-thumb:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 @media(max-width:650px){.product-thumbs{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
+
+.product-detail-image{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.product-detail-image img{transition:transform .2s ease,opacity .2s ease;-webkit-user-drag:none}
+.product-detail-image:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
+.product-counter{position:absolute;right:12px;bottom:12px;padding:3px 10px;border-radius:999px;background:#0b1f3acc;color:#fff;font-size:12px;font-weight:600;pointer-events:none}
+.product-counter:empty{display:none}
+@media(max-width:650px){.product-thumbs{overflow-x:auto;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:64px;scrollbar-width:none}.product-thumbs::-webkit-scrollbar{display:none}}
