@@ -9,6 +9,19 @@
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const name=id=>categoryNames.get(id)||'Automation';
   function categoryButtons(){categories.innerHTML=[{id:'',name:'สินค้าทั้งหมด'},...catalog.categories].map(c=>`<button type="button" data-category="${escape(c.id)}" aria-pressed="${selected===c.id}"><span>${escape(c.name)}</span><span class="catalog-category-count">${c.id?(categoryCounts.get(c.id)||0):catalog.products.length}</span></button>`).join('');}
+  const PAGE=24;let matchList=[],shown=0,card=()=>'';
+  const more=root.querySelector('#catalog-more');
+  function showMore(){
+    const next=matchList.slice(shown,shown+PAGE);
+    results.insertAdjacentHTML('beforeend',next.map(card).join(''));
+    results.querySelectorAll('.catalog-item:nth-last-child(-n+'+next.length+') img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;const fallback=document.createElement('span');fallback.className='catalog-placeholder';fallback.textContent='B&B';img.after(fallback);},{once:true}));
+    shown+=next.length;
+    const left=matchList.length-shown;
+    more.hidden=matchList.length<=PAGE;
+    more.querySelector('.catalog-more-status').textContent=`แสดง ${shown} จาก ${matchList.length} รายการ`;
+    const btn=more.querySelector('button');btn.hidden=left<=0;btn.textContent=`แสดงเพิ่ม ${Math.min(PAGE,left)} รายการ`;
+  }
+  more.querySelector('button').addEventListener('click',()=>{const first=shown;showMore();const el=results.querySelectorAll('.catalog-item')[first];if(el){const a=el.querySelector('h3 a');if(a)a.focus({preventScroll:true});}});
   function render(){
     if(!loaded)return;
     const term=search.value.trim().toLocaleLowerCase();
@@ -19,8 +32,8 @@
     categoryButtons();message.hidden=matches.length>0;
     root.querySelector('#catalog-retry').hidden=true;root.querySelector('#catalog-reset').hidden=false;
     if(!matches.length){message.querySelector('h3').textContent=term?'ไม่พบสินค้าที่ตรงกับคำค้นหา':'ยังไม่มีรุ่นสินค้าในหมวดนี้';message.querySelector('p').textContent='ลองเลือกหมวดหมู่อื่น หรือส่งรุ่นและคุณสมบัติที่ต้องการให้ทีมงานช่วยจัดหา';message.querySelector('a').href='/shop?request='+encodeURIComponent(search.value||(selected?name(selected):''));}
-    results.innerHTML=matches.map(p=>{const href='/products/'+encodeURIComponent(p.sku),status=p.stock===null?['จัดหาตามคำขอ','is-request']:p.stock===0?['สอบถามระยะเวลาจัดส่ง','is-wait']:['มีของพร้อมส่ง','is-ready'],hasImage=/^(https:\/\/|\/media\/[a-f0-9]{64}\.png$)/i.test(p.image);return `<article class="catalog-item"><div class="catalog-item-image"><a class="pc-image-link" href="${href}" tabindex="-1" aria-hidden="true">${hasImage?`<img src="${escape(p.image)}" alt="" loading="lazy" width="320" height="320">`:'<span class="catalog-placeholder">B&B<small>BIOPLAST TECH</small></span>'}</a><div class="pc-badges">${p.popular?'<span class="pc-pill is-popular">★ ยอดนิยม</span>':''}<span class="pc-pill ${status[1]}">${status[0]}</span></div></div><div class="catalog-item-copy"><h3><a href="${href}">${escape(p.name)}</a></h3><div class="pc-meta"><span class="catalog-item-sku">รหัสรุ่น ${escape(p.sku)}</span><span class="catalog-item-category">${escape(name(p.category_id))}</span></div><p class="catalog-item-description">${escape(p.description||'สอบถามรายละเอียดและคุณสมบัติสินค้าเพิ่มเติมกับทีมงาน')}</p><p class="quotation-reference pc-price">${QuoteCart.money(p.price)}${p.price===null?'':' <small>/ ชิ้น · ราคาอ้างอิง</small>'}</p>${QuoteCart.form(p,true)}</div></article>`;}).join('');
-    results.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;const fallback=document.createElement('span');fallback.className='catalog-placeholder';fallback.textContent='B&B';img.after(fallback);},{once:true}));
+    card=p=>{const href='/products/'+encodeURIComponent(p.sku),status=p.stock===null?['จัดหาตามคำขอ','is-request']:p.stock===0?['สอบถามระยะเวลาจัดส่ง','is-wait']:['มีของพร้อมส่ง','is-ready'],hasImage=/^(https:\/\/|\/media\/[a-f0-9]{64}\.png$)/i.test(p.image);return `<article class="catalog-item"><div class="catalog-item-image"><a class="pc-image-link" href="${href}" tabindex="-1" aria-hidden="true">${hasImage?`<img src="${escape(p.image)}" alt="" loading="lazy" width="320" height="320">`:'<span class="catalog-placeholder">B&B<small>BIOPLAST TECH</small></span>'}</a><div class="pc-badges">${p.popular?'<span class="pc-pill is-popular">★ ยอดนิยม</span>':''}<span class="pc-pill ${status[1]}">${status[0]}</span></div></div><div class="catalog-item-copy"><h3><a href="${href}">${escape(p.name)}</a></h3><div class="pc-meta"><span class="catalog-item-sku">รหัสรุ่น ${escape(p.sku)}</span><span class="catalog-item-category">${escape(name(p.category_id))}</span></div><p class="catalog-item-description">${escape(p.description||'สอบถามรายละเอียดและคุณสมบัติสินค้าเพิ่มเติมกับทีมงาน')}</p><p class="quotation-reference pc-price">${QuoteCart.money(p.price)}${p.price===null?'':' <small>/ ชิ้น · ราคาอ้างอิง</small>'}</p>${QuoteCart.form(p,true)}</div></article>`;};
+    matchList=matches;shown=0;results.innerHTML='';showMore();
   }
   function reset(){selected='';search.value='';if(headerSearch)headerSearch.value='';sort.value='name';render();}
   categories.addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;selected=button.dataset.category;render();});
