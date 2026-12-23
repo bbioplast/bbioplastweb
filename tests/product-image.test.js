@@ -65,8 +65,9 @@ test('media used by a product cannot be deleted from the library', () => fixture
 
 test('product editor exposes a drag-and-drop zone', () => {
   const source = fs.readFileSync(path.join(__dirname, '../public/admin.js'), 'utf8');
-  for (const needle of ['id="image-drop"', "addEventListener('drop'", 'cmsUploadFiles', 'name="images"', 'multiple', 'data-move', 'data-remove']) assert.ok(source.includes(needle), needle);
+  for (const needle of ['id="image-drop"', "addEventListener('drop'", 'cmsUploadFiles', 'name="images"', 'multiple', 'data-remove', "'pointerdown'", "'pointermove'", 'ArrowLeft']) assert.ok(source.includes(needle), needle);
   assert.ok(!source.includes('image-url'), 'HTTPS link input must be gone from the product form');
+  assert.ok(!source.includes('data-move'), 'visible arrow buttons were replaced by drag reordering');
 });
 
 test('a product keeps up to 10 images in order; the first one is the cover', () => fixture(async ({ app, call }) => {
