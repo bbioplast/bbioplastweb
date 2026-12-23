@@ -70,7 +70,7 @@ function createServer(options = {}) {
       if (product.sku !== sku) { res.writeHead(301, { Location: '/products/' + encodeURIComponent(product.sku) }); res.end(); return; }
       product = { ...product, active: !!product.active, popular: !!product.popular };
       categoryName = backend.db.prepare('SELECT name FROM categories WHERE id=?').get(product.category_id)?.name;
-      related = backend.db.prepare('SELECT sku,name FROM products WHERE active=1 AND category_id=? AND id<>? ORDER BY popular DESC,name LIMIT 4').all(product.category_id, product.id);
+      related = backend.db.prepare('SELECT id,sku,name,image,stock,popular,description,price FROM products WHERE active=1 AND category_id=? AND id<>? ORDER BY popular DESC,name LIMIT 4').all(product.category_id, product.id);
       pathname = '/products.html';
     }
     const detail = pathname.match(/^\/(blog|works)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);

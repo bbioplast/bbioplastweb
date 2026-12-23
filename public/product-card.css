@@ -8,15 +8,12 @@
 .pc-image-link img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .catalog-item:hover .pc-image-link img,.popular-card:hover .pc-image-link img{transform:scale(1.04)}
 .pc-image-link .catalog-placeholder,.pc-image-link .popular-placeholder{position:absolute;inset:0;justify-content:center;align-items:center}
-.pc-badges{position:absolute;top:12px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;max-width:calc(100% - 72px)}
+.pc-badges{position:absolute;top:12px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;max-width:calc(100% - 24px)}
 .pc-pill{display:inline-block;padding:7px 12px;border-radius:999px;font:700 12px/1 'Noto Sans Thai',Tahoma,sans-serif;color:#fff;box-shadow:0 1px 3px #1018283d}
 .pc-pill.is-popular{background:#fbbf24;color:#101828}
 .pc-pill.is-ready{background:#047857}
 .pc-pill.is-request{background:#1d4ed8}
 .pc-pill.is-wait{background:#b45309}
-.pc-open{position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fffffff0;color:var(--pc-ink);font-size:18px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 1px 4px #1018283d;transition:transform .15s,background .15s}
-.pc-open:hover{background:#fff;transform:scale(1.08)}
-.pc-open:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .catalog-item-copy,.popular-info{display:flex;flex-direction:column;flex:1;padding:18px 18px 4px}
 .catalog-item-copy h3,.popular-info h3{margin:0 0 6px;font-size:18px;line-height:1.45;color:var(--pc-ink);overflow-wrap:anywhere}
 .catalog-item-copy h3 a,.popular-info h3 a{color:inherit;text-decoration:none}
@@ -38,16 +35,15 @@
 .popular-card:only-child h3{font-size:24px}
 .popular-card:only-child .quotation-add.compact{grid-column:1/-1}
 @media(max-width:580px){.popular-card:only-child .popular-image{aspect-ratio:1/1;min-height:0}.popular-card:only-child .popular-info{padding:18px 18px 4px}.popular-card:only-child h3{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.catalog-item,.popular-card,.pc-image-link img,.pc-open{transition:none}.catalog-item:hover,.popular-card:hover{transform:none}.catalog-item:hover .pc-image-link img,.popular-card:hover .pc-image-link img{transform:none}}
+@media(prefers-reduced-motion:reduce){.catalog-item,.popular-card,.pc-image-link img{transition:none}.catalog-item:hover,.popular-card:hover{transform:none}.catalog-item:hover .pc-image-link img,.popular-card:hover .pc-image-link img{transform:none}}
 
 /* Phones: two compact cards per row (photo, 2-line name, SKU, status pills, small add button). */
 @media(max-width:650px){
   body .popular-grid,body .catalog-results,body .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .catalog-item,.popular-card{--pc-radius:14px}
   .catalog-item:hover,.popular-card:hover{transform:none}
-  .pc-badges{top:8px;left:8px;gap:4px;max-width:calc(100% - 44px)}
+  .pc-badges{top:8px;left:8px;gap:4px;max-width:calc(100% - 16px)}
   .pc-pill{padding:5px 8px;font-size:10px;line-height:1.1}
-  .pc-open{top:8px;right:8px;width:30px;height:30px;font-size:14px}
   .catalog-item-copy,.popular-info{padding:10px 10px 0}
   .catalog-item-copy h3,.popular-info h3{margin:0 0 4px;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pc-meta .catalog-item-category,.pc-meta .popular-category{display:none}
@@ -70,3 +66,7 @@
 .shop-grid .popular-card:only-child h3{font-size:18px}
 .shop-grid{align-items:stretch}
 @media(max-width:650px){.shop-grid .popular-card:only-child .popular-info{padding:10px 10px 0}.shop-grid .popular-card:only-child h3{font-size:14px}.shop-grid .popular-card:only-child{grid-column:auto}}
+
+/* On /products and the related list the add form sits inside the padded text block, so drop its own side margins to line up with the text edges. */
+.catalog-item-copy .quotation-add.compact{margin-left:0;margin-right:0;margin-bottom:14px}
+@media(max-width:650px){.catalog-item .catalog-item-copy .quotation-add.compact{margin:8px 0 10px}}
