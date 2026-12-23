@@ -55,3 +55,6 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .image-field .image-drop-hint strong{color:#0a6ce0}
 .image-drop-limit{margin:0;font-size:12.5px;color:#7a8ba0}
 .image-tile:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
+
+.switch-stack{display:grid;align-content:start;gap:2px}
+.switch-stack .switch-row{padding:6px 0}
