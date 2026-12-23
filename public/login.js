@@ -18,7 +18,7 @@
   const mark = (form, name, text) => { const input = form.elements[name], hint = input.closest('label').querySelector('.field-error'); if (!hint) return; input.classList.toggle('invalid', !!text); input.setAttribute('aria-invalid', text ? 'true' : 'false'); hint.hidden = !text; hint.textContent = text || ''; };
   const clearMarks = form => { for (const el of form.elements) if (el.name) mark(form, el.name, ''); };
   const wireToggles = () => root.querySelectorAll('.pw-toggle').forEach(b => b.onclick = () => { const i = b.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; });
-  const policy = (password, email) => password.length < 10 ? 'รหัสผ่านต้องมีอย่างน้อย 10 ตัวอักษร' : password.length > 128 ? 'รหัสผ่านต้องไม่เกิน 128 ตัวอักษร' : '';
+  const policy = (password, email) => password.length < 8 ? 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร' : password.length > 128 ? 'รหัสผ่านต้องไม่เกิน 128 ตัวอักษร' : '';
   const badEmail = v => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@company.com' : '';
   const busy = (button, on, label) => { button.disabled = on; if (label) button.textContent = on ? 'กรุณารอสักครู่…' : label; };
   const go = r => { location.href = r.registered ? next : '/register' + q; };
@@ -54,7 +54,7 @@
       e.preventDefault(); clearMarks(form); show('');
       const code = form.code.value.trim(); if (!/^\d{6}$/.test(code)) return mark(form, 'code', 'กรุณากรอกรหัส 6 หลักจากอีเมล');
       const extraError = form.querySelector('[name=password]') && (policy(form.password.value) || (form.password.value !== form.confirm.value ? 'รหัสผ่านทั้งสองช่องไม่ตรงกัน' : ''));
-      if (extraError) return mark(form, form.password.value.length < 10 ? 'password' : 'confirm', extraError);
+      if (extraError) return mark(form, form.password.value.length < 8 ? 'password' : 'confirm', extraError);
       const button = form.querySelector('[type=submit]'); busy(button, true);
       try { await onSubmit(form, code); } catch (err) { show(err.message); busy(button, false, submitLabel); }
     };
@@ -62,7 +62,7 @@
 
   function signupView() {
     document.title = 'สมัครสมาชิก | B&B Bioplast Tech';
-    root.innerHTML = `<h1>สมัครสมาชิก</h1><p class="muted">ใช้อีเมลอะไรก็ได้ เราจะส่งรหัสยืนยัน 6 หลักไปให้</p>${notice()}<form id="auth-form" class="auth-form" novalidate>${emailField()}${pwField('password', 'รหัสผ่าน (อย่างน้อย 10 ตัวอักษร)', 'new-password')}${pwField('confirm', 'ยืนยันรหัสผ่าน', 'new-password')}<button type="submit" class="btn auth-submit">รับรหัสยืนยันทางอีเมล</button></form>${googleHtml().replace('เข้าสู่ระบบด้วย', 'สมัครด้วย')}<p class="auth-foot">มีบัญชีอยู่แล้ว? <a href="/login${q}">เข้าสู่ระบบ</a></p><p class="small muted auth-note">การสมัครสมาชิกถือว่าคุณรับทราบ<a href="/privacy">นโยบายความเป็นส่วนตัว</a></p>`;
+    root.innerHTML = `<h1>สมัครสมาชิก</h1><p class="muted">ใช้อีเมลอะไรก็ได้ เราจะส่งรหัสยืนยัน 6 หลักไปให้</p>${notice()}<form id="auth-form" class="auth-form" novalidate>${emailField()}${pwField('password', 'รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)', 'new-password')}${pwField('confirm', 'ยืนยันรหัสผ่าน', 'new-password')}<button type="submit" class="btn auth-submit">รับรหัสยืนยันทางอีเมล</button></form>${googleHtml().replace('เข้าสู่ระบบด้วย', 'สมัครด้วย')}<p class="auth-foot">มีบัญชีอยู่แล้ว? <a href="/login${q}">เข้าสู่ระบบ</a></p><p class="small muted auth-note">การสมัครสมาชิกถือว่าคุณรับทราบ<a href="/privacy">นโยบายความเป็นส่วนตัว</a></p>`;
     wireToggles();
     const form = root.querySelector('#auth-form');
     form.onsubmit = async e => {
@@ -91,7 +91,7 @@
       try {
         await api('/api/member/email/reset-request', 'POST', { email });
         codeStep({ email, intro: 'ถ้าอีเมลนี้มีบัญชี เราได้ส่งรหัส 6 หลักไปที่', submitLabel: 'ตั้งรหัสผ่านใหม่', resendUrl: '/api/member/email/reset-request', resendBody: { email },
-          extra: pwField('password', 'รหัสผ่านใหม่ (อย่างน้อย 10 ตัวอักษร)', 'new-password') + pwField('confirm', 'ยืนยันรหัสผ่านใหม่', 'new-password'),
+          extra: pwField('password', 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)', 'new-password') + pwField('confirm', 'ยืนยันรหัสผ่านใหม่', 'new-password'),
           onSubmit: async (f, code) => { await api('/api/member/email/reset', 'POST', { email, code, password: f.password.value }); root.innerHTML = `<h1>ตั้งรหัสผ่านใหม่แล้ว</h1><p class="muted">อุปกรณ์อื่นถูกออกจากระบบแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่</p><a class="btn auth-submit" href="/login${q}">ไปที่หน้าเข้าสู่ระบบ</a>`; } });
       } catch (err) { show(err.message); busy(button, false, 'ส่งรหัส'); }
     };
