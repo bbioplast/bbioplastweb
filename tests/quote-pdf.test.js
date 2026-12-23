@@ -12,10 +12,10 @@ async function harness(mailer){
  const product=(await call('/api/admin/catalog')).data.products[0];
  const created=await call('/api/quotes','POST',{requestKey:randomBytes(16).toString('hex'),trackingToken:randomBytes(32).toString('hex'),customer:'สมชาย ใจดี',company:'บริษัท ทดสอบ จำกัด',email:'customer@example.test',phone:'0812345678',address:'99 ถนนสุขุมวิท กรุงเทพฯ 10110',items:[{productId:product.id,qty:2,unitPrice:1}],note:''});
  if(created.status!==201){server.close();throw Error('create '+created.status+' '+JSON.stringify(created.data));}
- const quote=(await call('/api/admin/quotes/'+created.data.id)).data;
+ const quote=(await call('/api/admin/quotes/'+created.data.id)).data;const token=created.data.token;
  mailer.enabled=wanted;
  const offer=(extra={})=>call('/api/admin/quotes/'+quote.id+'/offer','POST',{version:quote.version,prices:[218212],shipping:5000,validUntil:new Date(Date.now()+5*86400000).toISOString(),note:'ชำระภายใน 7 วัน',...extra});
- return {call,raw,quote,offer,close:()=>server.close()};
+ return {call,raw,quote,token,offer,close:()=>server.close()};
 }
 
 test('offering a price e-mails the customer a Thai PDF quotation',async()=>{
@@ -31,6 +31,16 @@ test('offering a price e-mails the customer a Thai PDF quotation',async()=>{
   if(!text.error){assert.match(text.stdout,/10919\/26/);assert.match(text.stdout,/4,723\.24/);assert.match(text.stdout,/309\.00/);assert.match(text.stdout,/kg/);assert.match(text.stdout,/ใบเสนอราคา/);assert.match(text.stdout,/สมชาย/);}
   const view=await h.raw('/api/admin/quotes/'+h.quote.id+'/pdf');assert.equal(view.status,200);assert.equal(view.headers.get('content-type'),'application/pdf');assert.equal((await view.arrayBuffer()).byteLength>1000,true);
   const again=await h.call('/api/admin/quotes/'+h.quote.id+'/resend','POST',{});assert.equal(again.data.mail,'sent');assert.equal(sent.length,2);
+ }finally{h.close();}
+});
+
+test('the customer can download the same PDF only after a price exists',async()=>{
+ const h=await harness({enabled:false,send:async()=>{}});
+ try{
+  assert.equal((await h.raw('/api/quote/'+h.token+'/pdf')).status,404);
+  assert.equal((await h.offer({vat:true})).status,200);
+  const r=await h.raw('/api/quote/'+h.token+'/pdf');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/pdf');assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0,5).toString(),'%PDF-');
+  assert.equal((await h.raw('/api/quote/'+'0'.repeat(64)+'/pdf')).status,404);
  }finally{h.close();}
 });
 
