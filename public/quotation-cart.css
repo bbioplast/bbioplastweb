@@ -179,3 +179,7 @@
 .member-page .quote-actions .line-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 23px;border-radius:6px;background:#06c755;color:#fff;font-weight:700;text-decoration:none}
 .member-page .quote-actions .line-btn:hover{background:#05b34c;color:#fff}
 .member-page .quote-actions .line-btn:focus-visible{outline:3px solid #83e0a8;outline-offset:2px}
+
+/* Header: signed-in member shown as a round avatar (first letter of the name, or the Google photo) */
+.header-account.avatar{width:42px;height:42px;padding:0;justify-content:center;flex:none;overflow:hidden;background:#dce8f7;border:1px solid #0a6ce0;color:#0a6ce0;font-size:18px;font-weight:700;line-height:1}
+.header-account.avatar img{width:100%;height:100%;object-fit:cover;display:block}
