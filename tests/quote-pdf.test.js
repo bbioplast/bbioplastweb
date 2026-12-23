@@ -14,21 +14,32 @@ async function harness(mailer){
  if(created.status!==201){server.close();throw Error('create '+created.status+' '+JSON.stringify(created.data));}
  const quote=(await call('/api/admin/quotes/'+created.data.id)).data;
  mailer.enabled=wanted;
- const offer=()=>call('/api/admin/quotes/'+quote.id+'/offer','POST',{version:quote.version,prices:[218212],shipping:5000,validUntil:new Date(Date.now()+5*86400000).toISOString(),note:'ราคายังไม่รวมภาษีมูลค่าเพิ่ม ชำระภายใน 7 วัน'});
+ const offer=(extra={})=>call('/api/admin/quotes/'+quote.id+'/offer','POST',{version:quote.version,prices:[218212],shipping:5000,validUntil:new Date(Date.now()+5*86400000).toISOString(),note:'ชำระภายใน 7 วัน',...extra});
  return {call,raw,quote,offer,close:()=>server.close()};
 }
 
 test('offering a price e-mails the customer a Thai PDF quotation',async()=>{
  const sent=[];const h=await harness({enabled:true,send:async m=>{sent.push(m);}});
  try{
-  const offer=await h.offer();assert.equal(offer.status,200);assert.equal(offer.data.mail,'sent');
-  assert.equal(sent.length,1);assert.equal(sent[0].to,'customer@example.test');assert.match(sent[0].subject,new RegExp(h.quote.id));
-  const [file]=sent[0].attachments;assert.equal(file.filename,`quotation-${h.quote.id}.pdf`);assert.equal(file.content.subarray(0,5).toString(),'%PDF-');
+  assert.equal((await h.call('/api/admin/quotes/'+h.quote.id)).data.nextRef,'10920/'+String(new Date().getFullYear()).slice(-2));
+  const offer=await h.offer({vat:true,units:['kg'],remarks:['ตรวจสอบสต็อกก่อนส่ง'],ref:'10919/26'});assert.equal(offer.status,200);assert.equal(offer.data.mail,'sent');
+  assert.equal(offer.data.ref,'10919/26');assert.equal(offer.data.vat,30900);assert.equal(offer.data.total,472324);assert.equal(offer.data.items[0].unit,'kg');assert.equal(offer.data.items[0].remark,'ตรวจสอบสต็อกก่อนส่ง');
+  assert.equal(sent.length,1);assert.equal(sent[0].to,'customer@example.test');assert.match(sent[0].subject,/10919\/26/);
+  const [file]=sent[0].attachments;assert.equal(file.filename,'quotation-10919-26.pdf');assert.equal(file.content.subarray(0,5).toString(),'%PDF-');
   const pdf=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'bb-pdf-')),'q.pdf');fs.writeFileSync(pdf,file.content);
   const text=spawnSync('pdftotext',['-layout',pdf,'-'],{encoding:'utf8'});
-  if(!text.error){assert.match(text.stdout,new RegExp(h.quote.id));assert.match(text.stdout,/4,414\.24/);assert.match(text.stdout,/ใบเสนอราคา/);assert.match(text.stdout,/สมชาย/);}
+  if(!text.error){assert.match(text.stdout,/10919\/26/);assert.match(text.stdout,/4,723\.24/);assert.match(text.stdout,/309\.00/);assert.match(text.stdout,/kg/);assert.match(text.stdout,/ใบเสนอราคา/);assert.match(text.stdout,/สมชาย/);}
   const view=await h.raw('/api/admin/quotes/'+h.quote.id+'/pdf');assert.equal(view.status,200);assert.equal(view.headers.get('content-type'),'application/pdf');assert.equal((await view.arrayBuffer()).byteLength>1000,true);
   const again=await h.call('/api/admin/quotes/'+h.quote.id+'/resend','POST',{});assert.equal(again.data.mail,'sent');assert.equal(sent.length,2);
+ }finally{h.close();}
+});
+
+test('quote numbers are unique and a quote without VAT keeps the plain total',async()=>{
+ const h=await harness({enabled:false,send:async()=>{}});
+ try{
+  const bad=await h.offer({ref:'bad ref!'});assert.equal(bad.status,400);
+  const plain=await h.offer();assert.equal(plain.status,200);assert.equal(plain.data.total,441424);assert.equal(plain.data.vat,0);assert.match(plain.data.ref,/^10920\/\d\d$/);
+  const kept=await h.call('/api/admin/quotes/'+h.quote.id+'/offer','POST',{version:plain.data.version,prices:[218212],shipping:5000,validUntil:new Date(Date.now()+5*86400000).toISOString(),note:''});assert.equal(kept.data.ref,plain.data.ref);
  }finally{h.close();}
 });
 

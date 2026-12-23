@@ -76,3 +76,6 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
  .sidebar .sidebar-group button,.sidebar .sidebar-account button{display:block;width:100%;min-height:44px;margin:2px 0;padding:10px 12px;font-size:14px;text-align:left}
 }
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+.item-remark,.item-unit{display:block;width:100%;margin-top:6px;padding:7px 9px;font-size:13px}
+.item-unit{margin-top:0;min-width:64px;text-align:center}
