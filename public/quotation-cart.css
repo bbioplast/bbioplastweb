@@ -110,3 +110,32 @@
 .member-page.quote-page #quote-view,.member-page.quote-page #quote-error{max-width:900px}
 .member-page.account-page,.member-page.register-page{max-width:none}
 .member-page #login-gate,.member-page #checkout-section,.member-page #request-success{max-width:900px}
+
+/* ---------- login / signup ---------- */
+.auth-card{max-width:440px;margin:24px auto 56px;background:#fff;border:1px solid #d9e3ef;border-radius:18px;padding:32px 28px;box-shadow:0 12px 36px #0b2a5514}
+.auth-card h1{font-size:28px;margin:0 0 6px;color:#0b2a55}
+.auth-card .muted{margin:0 0 20px}
+.auth-form{display:grid;gap:16px;margin:0 0 4px}
+.auth-form label{display:grid;gap:6px;font-weight:600;font-size:14px;color:#0b2a55}
+.auth-form input:not([type=checkbox]){width:100%;min-height:48px;padding:0 14px;border:1px solid #c5d2e1;border-radius:10px;font:inherit;font-weight:400;background:#fff;box-sizing:border-box}
+.auth-form input.invalid{border-color:#b42318;background:#fff8f7}
+.auth-form input:focus-visible{outline:3px solid #83b9ff;outline-offset:1px;border-color:#2563eb}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:46px!important}
+.pw-toggle{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:#637c97;cursor:pointer;border-radius:8px;display:grid;place-items:center;padding:0}
+.pw-toggle:hover{color:#0b2a55}
+.auth-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.auth-row .checkbox{display:flex;align-items:center;gap:8px;font-weight:400}
+.auth-row a,.auth-foot a,.auth-card .link-button{color:#1d4ed8;font-weight:600}
+.auth-submit{display:block;width:100%;text-align:center;box-sizing:border-box;min-height:48px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#637c97;font-size:13px;margin:22px 0 4px}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;border-top:1px solid #d9e3ef}
+.auth-card .google-btn{display:flex;width:100%;box-sizing:border-box;margin:12px 0 0}
+.auth-foot{text-align:center;margin:20px 0 0;font-size:14px}
+.auth-note{text-align:center;margin:16px 0 0}
+.auth-card .notice{margin:0 0 16px}
+.code-input{text-align:center;letter-spacing:10px;font-size:24px!important;font-weight:700!important}
+.auth-card .link-button{background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer}
+.auth-card .link-button:disabled{color:#8a9bb0;cursor:default}
+.gate-actions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
+@media(max-width:480px){.auth-card{padding:24px 18px;margin:12px auto 40px;border-radius:14px}}

@@ -2,7 +2,7 @@
   const view = document.querySelector('#register-view'), steps = document.querySelector('#register-steps');
   const raw = new URLSearchParams(location.search).get('next');
   const next = raw && /^\/(?!\/)[A-Za-z0-9\-._~\/?=&%#]{0,300}$/.test(raw) ? raw : '/account';
-  const labels = ['เข้าสู่ระบบด้วย Google', 'กรอกข้อมูลสมาชิก', 'ตรวจสอบข้อมูล', 'ลงทะเบียนเสร็จสิ้น'];
+  const labels = ['เข้าสู่ระบบ', 'กรอกข้อมูลสมาชิก', 'ตรวจสอบข้อมูล', 'ลงทะเบียนเสร็จสิ้น'];
   const setStep = n => { steps.innerHTML = labels.map((t, i) => `<li${i + 1 < n || (n === 4 && i === 3) ? ' class="done' + (i + 1 === n ? ' active' : '') + '"' : i + 1 === n ? ' class="active"' : ''}${i + 1 === n ? ' aria-current="step"' : ''}>0${i + 1} ${t}</li>`).join(''); };
   let me, draft = null;
 
@@ -43,7 +43,7 @@
   try {
     me = await (await fetch('/api/member/me', { headers: { 'X-Requested-With': 'BBWeb' } })).json();
     if (!me.enabled) return location.replace('/account');
-    if (!me.member) return location.replace('/account?next=' + encodeURIComponent('/register?next=' + encodeURIComponent(next)));
+    if (!me.member) return location.replace('/login?next=' + encodeURIComponent('/register?next=' + encodeURIComponent(next)));
     if (me.member.registered) return location.replace(next);
     csrf = me.csrf;
     if (location.hash === '#review') history.replaceState(null, '', location.pathname + location.search);
