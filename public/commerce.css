@@ -7,3 +7,7 @@
 #quote-form .quote-submit:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 #quote-form .quote-submit:disabled{opacity:.6;cursor:progress}
 @media(min-width:700px){#quote-form .quote-submit{width:auto;min-width:260px}}
+
+.product-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.product-filters .wide-input{flex:1 1 240px;max-width:400px;margin:0}
+.product-filters select{flex:0 1 260px;min-width:180px;max-width:100%;margin:0}
