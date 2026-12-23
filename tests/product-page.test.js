@@ -79,13 +79,15 @@ test('quotation-only product has no offer and sitemap lists active products', ()
 test('catalog cards link to product pages', () => {
   const source = fs.readFileSync(path.join(__dirname, '../public/catalog.js'), 'utf8');
   assert.ok(source.includes("'/products/'+encodeURIComponent(p.sku)"));
-  assert.ok(source.includes('class="pc-open"'));
+  assert.ok(source.includes('<h3><a href="${href}">'));
+  assert.ok(!source.includes('pc-open'));
 });
 
 test('home page popular cards and featured slider link to product pages', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.ok(read('public/popular.js').includes("'/products/'+encodeURIComponent(p.sku)"));
-  assert.ok(read('public/popular.js').includes('class="pc-open"'));
+  assert.ok(read('public/popular.js').includes('<h3><a href="${href}">'));
+  assert.ok(!read('public/popular.js').includes('pc-open'));
   assert.ok(read('public/index.html').includes('id="feature-category"'));
   assert.ok(read('public/app.js').includes("'/products?category='+encodeURIComponent(p.slug)"));
   assert.ok(read('public/catalog.js').includes("get('category')"));
