@@ -79,3 +79,27 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 
 .item-remark,.item-unit{display:block;width:100%;margin-top:6px;padding:7px 9px;font-size:13px}
 .item-unit{margin-top:0;min-width:64px;text-align:center}
+
+/* Phones: long codes, e-mails and wide tables must never push the admin page wider than the screen */
+@media screen and (max-width:650px){
+ #workspace.layout{grid-template-columns:minmax(0,1fr)}
+ #workspace.layout>*{min-width:0}
+ #view{overflow-wrap:anywhere}
+ #view .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #view .table-wrap table{overflow-wrap:normal}
+ #view input,#view select,#view textarea{max-width:100%;min-width:0}
+}
+@media screen and (max-width:650px){
+ #editor{overflow-wrap:anywhere}
+ #editor .detail-grid{grid-template-columns:minmax(0,1fr)}
+ #editor .fields{grid-template-columns:minmax(0,1fr)}
+ /* The priced-items table stacks into one card per product so every input stays on screen */
+ .offer-items table,.offer-items tbody,.offer-items tr,.offer-items td{display:block;width:100%}
+ .offer-items thead{display:none}
+ .offer-items tr{padding:8px 0;border-bottom:1px solid var(--line)}
+ .offer-items td{border:0;padding:6px 0}
+ .offer-items td[data-label]{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px}
+ .offer-items td[data-label]::before{content:attr(data-label);font-size:13px;color:var(--muted)}
+ .offer-items td input{width:100%;margin-top:0}
+ .offer-items .item-remark{margin-top:8px}
+}
