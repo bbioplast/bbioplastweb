@@ -57,4 +57,4 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .image-tile:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 
 .switch-stack{display:grid;align-content:start;gap:2px}
-.switch-stack .switch-row{padding:6px 0}
+.switch-stack .switch-row{margin:0;padding:3px 0}
