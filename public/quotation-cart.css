@@ -187,3 +187,17 @@
 
 /* Mobile header: keep the avatar next to the cart instead of floating between logo and cart */
 @media(max-width:650px){.header .header-account{margin-left:auto}.header .header-account+.header-cart{margin-left:0}.header .header-account[hidden]+.header-cart{margin-left:auto}}
+
+/* Phones: the account link lives at the top of the hamburger menu, separated from the page links by a divider */
+.nav-account{display:none}
+@media(max-width:650px){
+  .header .header-account{display:none}
+  .header nav .nav-account:not([hidden]){display:flex;align-items:center;gap:14px;padding:4px 0 16px;margin-bottom:6px;border-bottom:1px solid #e4edf8;text-decoration:none;color:#0b2a55}
+  .nav-account-avatar{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#dce8f7;border:1px solid #0a6ce0;color:#0a6ce0;font-size:19px;font-weight:700;line-height:1}
+  .nav-account-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .nav-account:not(.signed-in) .nav-account-avatar{border-color:#cfd8e3;color:#496489;font-size:20px}
+  .nav-account-text{display:flex;flex-direction:column;min-width:0}
+  .nav-account-text strong{font-size:16px;line-height:1.35;color:#0b2a55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-account-text small{font-size:13px;color:#0a6ce0;font-weight:600}
+  .nav-account:focus-visible{outline:3px solid #83b9ff;outline-offset:2px;border-radius:8px}
+}
