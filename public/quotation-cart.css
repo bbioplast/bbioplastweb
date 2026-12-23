@@ -157,3 +157,11 @@
 .checkout-page #quote-form .fields .full{grid-column:1/-1}
 @media(max-width:640px){.checkout-page #quote-form .fields{grid-template-columns:1fr}}
 .member-page.quotation-cart-page .checkout-page #shop-title,.checkout-page .member-page #shop-title,body.checkout-page .member-page #shop-title{max-width:900px;margin-left:auto;margin-right:auto}
+
+/* Quote tracking: status badge in the top-right corner of the heading */
+.quote-heading{position:relative}
+.quote-heading .quote-status{position:absolute;top:24px;right:24px;padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 2px 8px #00000026}
+.quote-heading .quote-status.processing{background:#e8e4ff;color:#4a35b3}
+.quote-heading .quote-status.shipped{background:#dff4f8;color:#0b6479}
+@media(max-width:640px){.quote-heading .quote-status{position:static;display:inline-block;margin:6px 0 10px}}
+@media print{.quote-heading .quote-status{box-shadow:none;border:1px solid #999}}
