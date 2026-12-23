@@ -58,3 +58,21 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 
 .switch-stack{display:grid;align-content:start;gap:2px}
 .switch-stack .switch-row{margin:0;padding:3px 0}
+/* Phones: the admin menu is a slide-in drawer opened from the top bar */
+.admin-menu-toggle,.sidebar-head,.admin-backdrop{display:none}
+@media screen and (max-width:650px){
+ .admin-menu-toggle{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;color:#0b2a55;font-size:22px}
+ body:has(#workspace[hidden]) .admin-menu-toggle{display:none}
+ .topbar .brand{margin-right:auto}
+ .admin-menu-toggle{order:3}
+ body.drawer-open{overflow:hidden}
+ .admin-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:40;background:#0b1f3a80}
+ .sidebar{position:fixed;top:0;bottom:0;right:0;left:auto;z-index:50;display:block;width:min(300px,84vw);height:100%;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 28px;border:0;border-radius:18px 0 0 18px;background:#fff;box-shadow:-8px 0 30px #0b1f3a33;transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+ .sidebar.open{transform:none;visibility:visible}
+ .sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px;border-bottom:1px solid var(--line);color:#0b2a55;font-size:16px}
+ .sidebar .sidebar-head button{width:40px;height:40px;margin:0;padding:0;border-radius:10px;background:#eef4fb;color:#0b2a55;text-align:center;font-size:16px}
+ .sidebar-group,.sidebar-account{display:block}
+ .sidebar-group h2{width:auto;font-size:12px;margin:14px 10px 6px}
+ .sidebar .sidebar-group button,.sidebar .sidebar-account button{display:block;width:100%;min-height:44px;margin:2px 0;padding:10px 12px;font-size:14px;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
