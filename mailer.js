@@ -7,12 +7,12 @@ module.exports = function createMailer(env = process.env, fetchImpl = (...args) 
   const replyTo = String(env.MAIL_REPLY_TO || '').trim();
   const enabled = !!(key && from);
 
-  async function send({ to, subject, text, html }) {
+  async function send({ to, subject, text, html, attachments }) {
     if (!enabled) throw Error('mailer is not configured');
     const response = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [to], subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from, to: [to], subject, text, html, ...(attachments?.length ? { attachments: attachments.map(a => ({ filename: a.filename, content: Buffer.from(a.content).toString('base64') })) } : {}), ...(replyTo ? { reply_to: replyTo } : {}) }),
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) {
