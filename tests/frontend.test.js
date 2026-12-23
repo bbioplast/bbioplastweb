@@ -88,7 +88,7 @@ test('failed quote submission rechecks cart readiness before enabling submit aga
  const document=dom(fs.readFileSync(path.join(__dirname,'../public/shop.html'),'utf8')),storage=memoryStorage(),core=Cart.create(storage);
  core.add({productId:'p-one',sku:'ONE',qty:1});
  const catalog={products:[{id:'p-one',name:'สินค้า',sku:'ONE',category_id:'c',description:'',price:null,stock:null}],categories:[{id:'c',name:'อุปกรณ์'}]};
- class FormData{constructor(){this.entries=[['customer','ลูกค้า'],['email','customer@example.test'],['phone','0812345678'],['address','ที่อยู่']];}get(key){return this.entries.find(([name])=>name===key)?.[1];}[Symbol.iterator](){return this.entries[Symbol.iterator]();}}
+ class FormData{constructor(){this.entries=[['customer','ลูกค้า'],['email','customer@example.test'],['phone','0812345678'],['address_line','85/20 หมู่ 5'],['subdistrict','บางพูน'],['district','เมืองปทุมธานี'],['province','ปทุมธานี'],['postal_code','12000']];}get(key){return this.entries.find(([name])=>name===key)?.[1];}[Symbol.iterator](){return this.entries[Symbol.iterator]();}}
  let requests=0;
  run('shop.js',{document,window:{addEventListener(){}},location:{search:'?checkout=1',origin:'https://example.test'},FormData,TextEncoder,crypto:require('node:crypto').webcrypto,navigator:{},localStorage:storage,QuoteCart:{...core,resolve:Cart.resolve,catalog:async()=>catalog,money:()=>'',form:()=>'',escape:String},escape:String,errorAt:(el,error)=>{el.hidden=false;el.textContent=error.message;},api:async()=>{requests++;core.clear();throw Error('Connection interrupted');}});
  await tick();const form=document.querySelector('#quote-form'),button=form.querySelector('[type=submit]');assert.equal(button.disabled,false);

@@ -150,3 +150,10 @@
 .auth-hint a{color:#1d4ed8;font-weight:600}
 .register-done .account-link{color:#082a5a;font-weight:700;text-decoration:underline}
 .register-done .account-link:hover{color:#0062d4}
+/* Contact-details step (checkout): one centred column */
+.checkout-page .container>h1,.checkout-page .container>p.muted,.checkout-page .quotation-steps,.checkout-page #shop-error,.checkout-page .checkout-mode,.checkout-page #login-gate,.checkout-page #checkout-section,.checkout-page #request-success{max-width:900px;margin-left:auto;margin-right:auto}
+.checkout-page #quote-form .fields label{position:relative}
+.checkout-page #quote-form .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.checkout-page #quote-form .fields .full{grid-column:1/-1}
+@media(max-width:640px){.checkout-page #quote-form .fields{grid-template-columns:1fr}}
+.member-page.quotation-cart-page .checkout-page #shop-title,.checkout-page .member-page #shop-title,body.checkout-page .member-page #shop-title{max-width:900px;margin-left:auto;margin-right:auto}
