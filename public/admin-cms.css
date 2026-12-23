@@ -103,3 +103,5 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
  .offer-items td input{width:100%;margin-top:0}
  .offer-items .item-remark{margin-top:8px}
 }
+
+.product-form-actions{justify-content:space-between;margin-top:6px}
