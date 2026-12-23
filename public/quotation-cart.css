@@ -169,7 +169,8 @@
 .auth-hint{text-align:left;line-height:1.7;padding:12px 14px}
 
 /* Account: "view quote" button at the end of each history row */
-.account-page .quote-view-cell{text-align:right;white-space:nowrap}
+.account-page .quote-view-cell{text-align:left;white-space:nowrap}
+@media(min-width:641px){.account-page .table-wrap table{table-layout:fixed}.account-page .table-wrap th:nth-child(1){width:25%}.account-page .table-wrap th:nth-child(2){width:21%}.account-page .table-wrap th:nth-child(3){width:15%}.account-page .table-wrap th:nth-child(4){width:17%}}
 .account-page .quote-view-btn{min-height:36px;padding:6px 16px;font-size:14px}
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media(max-width:640px){.account-page .table-wrap table,.account-page .table-wrap tbody,.account-page .table-wrap tr,.account-page .table-wrap td{display:block;width:auto}.account-page .table-wrap thead{display:none}.account-page .table-wrap tr{padding:14px 0;border-bottom:1px solid #e1eaf3}.account-page .table-wrap td{padding:2px 0;border:0}.account-page .quote-view-cell{text-align:left;margin-top:10px}.account-page .quote-view-btn{display:flex;width:100%}}
@@ -179,3 +180,7 @@
 .member-page .quote-actions .line-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 23px;border-radius:6px;background:#06c755;color:#fff;font-weight:700;text-decoration:none}
 .member-page .quote-actions .line-btn:hover{background:#05b34c;color:#fff}
 .member-page .quote-actions .line-btn:focus-visible{outline:3px solid #83e0a8;outline-offset:2px}
+
+/* Header: signed-in member shown as a round avatar (first letter of the name, or the Google photo) */
+.header-account.avatar{width:42px;height:42px;padding:0;justify-content:center;flex:none;overflow:hidden;background:#dce8f7;border:1px solid #0a6ce0;color:#0a6ce0;font-size:18px;font-weight:700;line-height:1}
+.header-account.avatar img{width:100%;height:100%;object-fit:cover;display:block}
