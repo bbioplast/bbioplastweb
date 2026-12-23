@@ -112,7 +112,7 @@
 .member-page #login-gate,.member-page #checkout-section,.member-page #request-success{max-width:900px}
 
 /* ---------- login / signup ---------- */
-.auth-card{max-width:440px;margin:24px auto 56px;background:#fff;border:1px solid #d9e3ef;border-radius:18px;padding:32px 28px;box-shadow:0 12px 36px #0b2a5514}
+.auth-card{max-width:480px;margin:24px auto 56px;background:#fff;border:1px solid #d9e3ef;border-radius:18px;padding:32px 28px;box-shadow:0 12px 36px #0b2a5514}
 .auth-card h1{font-size:28px;margin:0 0 6px;color:#0b2a55}
 .auth-card .muted{margin:0 0 20px}
 .auth-form{display:grid;gap:16px;margin:0 0 4px}
@@ -166,3 +166,4 @@
 @media(max-width:640px){.quote-heading .quote-status{position:static;display:inline-block;margin:6px 0 10px}}
 @media print{.quote-heading .quote-status{box-shadow:none;border:1px solid #999}}
 .member-page .quote-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;max-width:900px}
+.auth-hint{text-align:left;line-height:1.7;padding:12px 14px}
