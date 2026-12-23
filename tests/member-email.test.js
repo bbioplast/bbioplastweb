@@ -188,3 +188,8 @@ test('login pages are served for /login, /signup and /forgot and hold no secrets
   try { for (const p of ['/login', '/signup', '/forgot']) { const r = await fetch(origin + p); assert.equal(r.status, 200, p); assert.match(await r.text(), /\/login\.js/); } }
   finally { await new Promise(r => app.server.close(r)); app.backend.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('passwords of 8 characters are accepted, shorter or very common ones are not', () => fixture(async ({ call }) => {
+  for (const password of ['abc1234', 'password', '12345678', 'bbioplast']) assert.equal((await call('/api/member/email/signup', 'POST', { email: 'a@b.co', password })).status, 400, password);
+  assert.equal((await call('/api/member/email/signup', 'POST', { email: 'a@b.co', password: 'k7Mq2xPz' })).status, 200);
+}));

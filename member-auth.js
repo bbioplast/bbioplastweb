@@ -210,14 +210,14 @@ module.exports = function createMembers({ db, options = {}, production, hash, se
   }
 
   // ---------- E-mail + password ----------
-  const COMMON_PASSWORDS = new Set(['1234567890', '0123456789', '12345678910', '123456789a', 'password123', 'password1234', 'passw0rd123', 'qwertyuiop', 'qwerty12345', '1qaz2wsx3e', '1q2w3e4r5t', 'iloveyou123', 'abcdefghij', 'abcd123456', 'abc1234567', 'administrator', 'welcome1234', 'letmein1234', 'changeme123', 'bbioplast123', 'thailand123', 'monkey12345', 'dragon12345', 'football123', 'superman123', 'trustno1234', 'qazwsxedcrfv', 'asdfghjkl1', 'zxcvbnm1234', 'p@ssw0rd123']);
+  const COMMON_PASSWORDS = new Set(['12345678', '123456789', '87654321', '11111111', '00000000', 'password', 'password1', 'passw0rd', 'p@ssw0rd', 'qwerty123', 'qwertyui', 'iloveyou', 'abc12345', 'admin123', 'letmein1', 'welcome1', 'bioplast', 'bbioplast', '1234567890', '0123456789', '12345678910', '123456789a', 'password123', 'password1234', 'passw0rd123', 'qwertyuiop', 'qwerty12345', '1qaz2wsx3e', '1q2w3e4r5t', 'iloveyou123', 'abcdefghij', 'abcd123456', 'abc1234567', 'administrator', 'welcome1234', 'letmein1234', 'changeme123', 'bbioplast123', 'thailand123', 'monkey12345', 'dragon12345', 'football123', 'superman123', 'trustno1234', 'qazwsxedcrfv', 'asdfghjkl1', 'zxcvbnm1234', 'p@ssw0rd123']);
   const normEmail = value => {
     const e = String(value ?? '').trim().toLowerCase();
     if (!e || e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) fail('รูปแบบอีเมลไม่ถูกต้อง เช่น name@company.com');
     return e;
   };
   function passwordProblem(password, email) {
-    if (typeof password !== 'string' || password.length < 10) return 'รหัสผ่านต้องมีอย่างน้อย 10 ตัวอักษร';
+    if (typeof password !== 'string' || password.length < 8) return 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
     if (password.length > 128) return 'รหัสผ่านต้องไม่เกิน 128 ตัวอักษร';
     const lower = password.toLowerCase();
     if (COMMON_PASSWORDS.has(lower) || /^(.)\1+$/.test(password) || (email && (lower === email || lower === String(email).split('@')[0]))) return 'รหัสผ่านนี้เดาง่ายเกินไป กรุณาตั้งรหัสผ่านอื่น';
