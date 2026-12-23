@@ -201,3 +201,7 @@
   .nav-account-text small{font-size:13px;color:#0a6ce0;font-weight:600}
   .nav-account:focus-visible{outline:3px solid #83b9ff;outline-offset:2px;border-radius:8px}
 }
+
+/* Header: avatar and cart sit close together (12px) at every width */
+.header .header-account.avatar+.header-cart{margin-left:-15px}
+@media(max-width:1150px){.header .header-account.avatar+.header-cart{margin-left:-4px}}
