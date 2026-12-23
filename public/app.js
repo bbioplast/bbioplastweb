@@ -15,3 +15,60 @@ document.querySelector('.prev').onclick=()=>feature(current-1);document.querySel
 
 
 const designViewer=document.querySelector('#design-3d spline-viewer,#design-3d model-viewer');const designStatus=document.querySelector('.design-status');let designLoading=false;function loadDesignViewer(){if(designLoading)return;designLoading=true;const script=document.createElement('script');script.type='module';const own=designViewer.localName==='model-viewer';script.src=own?'/vendor/model-viewer.min.js':'https://unpkg.com/@splinetool/viewer@0.9.434/build/spline-viewer.js';script.onerror=()=>{designStatus.hidden=false;designStatus.innerHTML=own?'โหลดโมเดลไม่สำเร็จ':'โหลดโมเดลไม่สำเร็จ &nbsp; <a href="https://bbioplast.com/" target="_blank" rel="noopener noreferrer">ดูบนเว็บไซต์ต้นฉบับ</a>';};if(own){designStatus.hidden=false;designStatus.textContent='กำลังโหลดโมเดล 3D…';}if(own)designViewer.addEventListener('error',()=>{designStatus.hidden=false;designStatus.textContent='โหลดโมเดลไม่สำเร็จ';},{once:true});designViewer.addEventListener('load',()=>{designStatus.hidden=true;},{once:true});document.head.append(script);}if(designViewer){if('IntersectionObserver' in window){const designObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadDesignViewer();designObserver.disconnect();}},{rootMargin:'300px'});designObserver.observe(designViewer);}else{loadDesignViewer();}}
+
+// Toolbar for the home-page 3D model (only for our own GLB viewer, not the Spline fallback).
+(() => {
+  const viewer = document.querySelector('#design-3d model-viewer');
+  if (!viewer) return;
+  const box = viewer.parentElement;
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const icons = {
+    in: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5M8 11h6M11 8v6',
+    out: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5M8 11h6',
+    reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5',
+    play: 'M8 5.5 18.5 12 8 18.5Z',
+    pause: 'M8 5v14M16 5v14',
+    full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'
+  };
+  const bar = document.createElement('div');
+  bar.className = 'model-tools';
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'เครื่องมือดูโมเดล 3 มิติ');
+  bar.hidden = true;
+  const button = (action, label, content) => `<button type="button" data-tool="${action}" aria-label="${label}" title="${label}">${content}</button>`;
+  bar.innerHTML = button('in', 'ซูมเข้า', icon(icons.in)) + button('out', 'ซูมออก', icon(icons.out)) + '<span class="model-tools-gap"></span>' +
+    button('front', 'มุมด้านหน้า', 'หน้า') + button('side', 'มุมด้านข้าง', 'ข้าง') + button('top', 'มุมด้านบน', 'บน') + '<span class="model-tools-gap"></span>' +
+    button('spin', 'หมุนอัตโนมัติ', '') + button('reset', 'รีเซ็ตมุมมอง', icon(icons.reset)) +
+    (document.fullscreenEnabled ? button('full', 'เต็มจอ', icon(icons.full)) : '');
+  box.append(bar);
+
+  const spin = bar.querySelector('[data-tool="spin"]');
+  const spinsByDefault = viewer.hasAttribute('auto-rotate');
+  const setSpin = on => {
+    viewer.toggleAttribute('auto-rotate', on);
+    spin.setAttribute('aria-pressed', String(on));
+    spin.innerHTML = icon(on ? icons.pause : icons.play);
+  };
+  setSpin(spinsByDefault);
+  const aim = orbit => {
+    viewer.cameraOrbit = orbit;
+    viewer.cameraTarget = 'auto auto auto';
+    viewer.fieldOfView = 'auto';
+    viewer.resetTurntableRotation?.(0);
+  };
+  const views = { front: '0deg 90deg auto', side: '90deg 90deg auto', top: '0deg 0deg auto' };
+  const actions = {
+    in: () => viewer.zoom(5),
+    out: () => viewer.zoom(-5),
+    spin: () => setSpin(!viewer.hasAttribute('auto-rotate')),
+    reset: () => { aim('0deg 75deg auto'); setSpin(spinsByDefault); },
+    full: () => { if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen().catch(() => {}); }
+  };
+  bar.addEventListener('click', event => {
+    const tool = event.target.closest('[data-tool]')?.dataset.tool;
+    if (!tool) return;
+    viewer.interactionPrompt = 'none'; // the wiggling hand hint would fight the chosen view
+    if (views[tool]) { setSpin(false); aim(views[tool]); } else actions[tool]();
+  });
+  viewer.addEventListener('load', () => { bar.hidden = false; }, { once: true });
+})();

@@ -28,3 +28,15 @@
 @media(min-width:651px){
   .design-viewer{width:100%;max-width:none;margin:0;aspect-ratio:2.1/1;max-height:85vh;border-radius:28px}
 }
+
+/* 3D viewer toolbar */
+.model-tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;width:max-content;max-width:calc(100% - 16px);padding:6px;border:1px solid #ffffff1f;border-radius:14px;background:#14161ab8;backdrop-filter:blur(8px)}
+.model-tools[hidden]{display:none}
+.model-tools button{display:grid;place-items:center;min-width:38px;height:38px;padding:0 8px;border:0;border-radius:9px;background:none;color:#e4ebf6;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.model-tools button:hover{background:#ffffff1f}
+.model-tools button[aria-pressed="true"]{background:#0b5cc0;color:#fff}
+.model-tools button:focus-visible{outline:2px solid #7fb4ff;outline-offset:1px}
+.model-tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.model-tools-gap{width:1px;height:22px;margin:0 4px;background:#ffffff2b}
+.design-viewer:fullscreen{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0}
+@media(max-width:600px){.design-viewer{aspect-ratio:1/1.05}.model-tools{bottom:8px;gap:2px;padding:4px}.model-tools button{min-width:36px;height:36px;padding:0 6px}.model-tools-gap{display:none}}
