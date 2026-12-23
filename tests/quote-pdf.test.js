@@ -34,10 +34,12 @@ test('offering a price e-mails the customer a Thai PDF quotation',async()=>{
  }finally{h.close();}
 });
 
-test('the customer can download the same PDF only after a price exists',async()=>{
+test('the customer gets a blank-price template first, then the priced PDF',async()=>{
  const h=await harness({enabled:false,send:async()=>{}});
  try{
-  assert.equal((await h.raw('/api/quote/'+h.token+'/pdf')).status,404);
+  const draft=await h.raw('/api/quote/'+h.token+'/pdf');assert.equal(draft.status,200);
+  const file=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'bb-pdf-')),'d.pdf');fs.writeFileSync(file,Buffer.from(await draft.arrayBuffer()));
+  const text=spawnSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});if(!text.error){assert.match(text.stdout,/QUOTATION/);assert.doesNotMatch(text.stdout,/\d+\.\d\d(?!\d)/);}
   assert.equal((await h.offer({vat:true})).status,200);
   const r=await h.raw('/api/quote/'+h.token+'/pdf');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/pdf');assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0,5).toString(),'%PDF-');
   assert.equal((await h.raw('/api/quote/'+'0'.repeat(64)+'/pdf')).status,404);
@@ -60,9 +62,9 @@ test('a failing or missing mailer never blocks saving the offer',async()=>{
  try{const r=await off.offer();assert.equal(r.status,200);assert.equal(r.data.mail,'disabled');}finally{off.close();}
 });
 
-test('the PDF is not available before a price exists and long item lists paginate',async()=>{
+test('the admin can preview an unpriced PDF and long item lists paginate',async()=>{
  const h=await harness({enabled:false,send:async()=>{}});
- try{assert.equal((await h.raw('/api/admin/quotes/'+h.quote.id+'/pdf')).status,400);}finally{h.close();}
+ try{assert.equal((await h.raw('/api/admin/quotes/'+h.quote.id+'/pdf')).status,200);}finally{h.close();}
  const items=Array.from({length:40},(_,n)=>({name:'สินค้าทดสอบรายการที่ '+(n+1),sku:'SKU-'+n,category:'หมวด',qty:n+1,unitPrice:10000+n}));
  const pdf=await quotePdf({id:'BB-X',customer:'ลูกค้า',company:'',email:'a@b.test',phone:'1',address:'x',items,shipping:0,valid_until:new Date().toISOString(),updated_at:new Date().toISOString(),admin_note:''},{company:'B&B'});
  assert.ok((pdf.toString('latin1').match(/\/Type \/Page\b/g)||[]).length>=2);
