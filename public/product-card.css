@@ -54,9 +54,11 @@
   .pc-meta .catalog-item-sku,.pc-meta .popular-sku{font-size:11px;overflow-wrap:anywhere}
   .catalog-item-description,.popular-description{display:none}
   .quotation-reference.pc-price{padding-top:6px;font-size:14px}
-  .catalog-item .quotation-add.compact,.popular-card .quotation-add.compact{margin:8px 10px 10px;gap:0}
-  .catalog-item .quotation-add.compact label,.popular-card .quotation-add.compact label{display:none}
-  .catalog-item .quotation-add.compact button,.popular-card .quotation-add.compact button{min-height:38px;padding:0 8px;border-radius:10px;font-size:13px;gap:6px}
-  .catalog-item .quotation-add.compact button svg,.popular-card .quotation-add.compact button svg{width:16px;height:16px}
+  .catalog-item .quotation-add.compact,.popular-card .quotation-add.compact{margin:8px 10px 10px;gap:6px}
+  .catalog-item .quotation-add.compact label,.popular-card .quotation-add.compact label{flex:0 0 52px}
+  .catalog-item .quotation-add.compact input,.popular-card .quotation-add.compact input{height:38px;border-radius:10px;font-size:15px}
+  .catalog-item .quotation-add.compact button,.popular-card .quotation-add.compact button{min-height:38px;padding:0;border-radius:10px;gap:0;justify-content:center}
+  .catalog-item .quotation-add.compact button>span,.popular-card .quotation-add.compact button>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .catalog-item .quotation-add.compact button svg,.popular-card .quotation-add.compact button svg{width:20px;height:20px}
   .popular-card:only-child{grid-column:1/-1}
 }
