@@ -25,6 +25,17 @@ module.exports=function createCMS({db,dataDir,auth,body,send,fail,audit,transact
   for(const c of all("SELECT DISTINCT category FROM posts WHERE category<>''"))run('INSERT OR IGNORE INTO cms_blog_categories(name) VALUES(?)',c.category);
   run('INSERT INTO cms_migrations VALUES(1,?)',now());
  });
+ // Migration 2: the featured-product band moves up to sit right after the popular products, before the "OUR PRODUCTS" strip.
+ // Only applied when the saved home page still has the original default order, so an owner's own arrangement is never overridden.
+ if(!get('SELECT 1 FROM cms_migrations WHERE version=2'))transaction(()=>{
+  const original=['home','products','section-2','about','section-4'];
+  for(const column of ['draft','published']){
+   const row=get("SELECT "+column+" AS body FROM cms_documents WHERE key='page-home'");if(!row)continue;
+   const doc=JSON.parse(row.body),ids=(doc.sections||[]).map(s=>s.id);
+   if(original.every((id,i)=>ids[i]===id)){const [featured]=doc.sections.splice(4,1);doc.sections.splice(1,0,featured);run("UPDATE cms_documents SET "+column+"=? WHERE key='page-home'",JSON.stringify(doc));}
+  }
+  run('INSERT INTO cms_migrations VALUES(2,?)',now());
+ });
  db.exec('CREATE TABLE IF NOT EXISTS cms_models(id TEXT PRIMARY KEY,filename TEXT NOT NULL,size INTEGER NOT NULL,created_at TEXT NOT NULL,deleted_at TEXT)');
  const model3dDefaults={visible:true,model:'',poster:'',title:'ตัวอย่างงานออกแบบในรูปแบบ 3D',description:'งานออกแบบในรูปแบบ 3 มิติก่อนลงมือทำ เพื่อให้ตรงตามแบบที่ลูกค้าต้องการ',help:'ลากเพื่อหมุนดูโมเดล · เลื่อนเพื่อซูม',alt:'โมเดล 3 มิติตัวอย่างงานออกแบบอุปกรณ์จับชิ้นงาน',auto_rotate:true};
  run('INSERT OR IGNORE INTO cms_documents(key,type,draft,published,updated_at) VALUES(?,?,?,?,?)','model-3d','model-3d',JSON.stringify(model3dDefaults),JSON.stringify(model3dDefaults),now());

@@ -21,7 +21,7 @@
     }).join('');
     section.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;const placeholder=document.createElement('span');placeholder.className='popular-placeholder';placeholder.textContent='B&B';img.after(placeholder);},{once:true}));
     const keepCatalogAnchor=location.hash==='#products'&&Math.abs(anchor.getBoundingClientRect().top)<180;
-    anchor.before(section);
+    const hero=document.querySelector('#home');if(hero&&hero.nextElementSibling)hero.after(section);else anchor.before(section);
     if(keepCatalogAnchor)anchor.scrollIntoView({behavior:'instant'});
   }catch(error){console.warn('Popular products could not be loaded.');}
 })();
