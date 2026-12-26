@@ -47,6 +47,16 @@ module.exports=function createCMS({db,dataDir,auth,body,send,fail,audit,transact
   }
   run('INSERT INTO cms_migrations VALUES(3,?)',now());
  });
+ // Migration 4: the three contact detail cards (phone / LINE / hours) are hidden on the contact page, because the hero card already shows the same information.
+ // The section is only switched to "hidden" in the saved documents, so it can still be shown again from the page editor.
+ if(!get('SELECT 1 FROM cms_migrations WHERE version=4'))transaction(()=>{
+  for(const column of ['draft','published']){
+   const row=get("SELECT "+column+" AS body FROM cms_documents WHERE key='page-contact'");if(!row)continue;
+   const doc=JSON.parse(row.body),section=(doc.sections||[]).find(s=>s.id==='section-1');
+   if(section&&section.visible!==false){section.visible=false;run("UPDATE cms_documents SET "+column+"=? WHERE key='page-contact'",JSON.stringify(doc));}
+  }
+  run('INSERT INTO cms_migrations VALUES(4,?)',now());
+ });
  db.exec('CREATE TABLE IF NOT EXISTS cms_models(id TEXT PRIMARY KEY,filename TEXT NOT NULL,size INTEGER NOT NULL,created_at TEXT NOT NULL,deleted_at TEXT)');
  const model3dDefaults={visible:true,model:'',poster:'',title:'ตัวอย่างงานออกแบบในรูปแบบ 3D',description:'งานออกแบบในรูปแบบ 3 มิติก่อนลงมือทำ เพื่อให้ตรงตามแบบที่ลูกค้าต้องการ',help:'ลากเพื่อหมุนดูโมเดล · เลื่อนเพื่อซูม',alt:'โมเดล 3 มิติตัวอย่างงานออกแบบอุปกรณ์จับชิ้นงาน',auto_rotate:true};
  run('INSERT OR IGNORE INTO cms_documents(key,type,draft,published,updated_at) VALUES(?,?,?,?,?)','model-3d','model-3d',JSON.stringify(model3dDefaults),JSON.stringify(model3dDefaults),now());
