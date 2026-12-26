@@ -100,3 +100,5 @@
 .contact-partner-marquee{border-radius:28px;padding:0;overflow:hidden;background:linear-gradient(120deg,#064e8c,#03386c 52%,#042b55);box-shadow:0 14px 34px #04305f2e}
 .contact-partner-marquee .partner-marquee{margin:0;border:0;border-radius:0;background:transparent;padding:18px 0}
 @media(max-width:650px){.contact-partner-marquee{border-radius:20px}.contact-partner-marquee .partner-marquee{padding:10px 0}}
+/* Buttons keep white text on hover (the generic link hover colour was winning and made the text unreadable on the dark hover background) */
+.contact-page a.button:hover,.contact-page a.button.light:hover{color:#fff}
