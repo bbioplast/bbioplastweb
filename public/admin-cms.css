@@ -116,3 +116,5 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .admin-toast.ok::before{content:'✓';display:inline-grid;place-items:center;width:20px;height:20px;margin-right:10px;border-radius:50%;background:#26b35b;font-size:12px}
 .admin-toast.out{opacity:0;transform:translateY(8px)}
 @keyframes toast-in{from{opacity:0;transform:translateY(8px)}}
+
+.topbar .brand .cms-logo{display:block;width:auto;max-width:150px;height:40px;object-fit:contain}
