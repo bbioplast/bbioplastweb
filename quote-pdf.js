@@ -39,7 +39,7 @@ function quotePdf(quote, site = {}) {
     const txt = (s, x, y, o = {}) => doc.text(s, x, y, { lineBreak: o.width !== undefined, ...o });
 
     // ---- letterhead
-    doc.image(LOGO, L, 30, { width: 96 });
+    { let logo = LOGO; if (site.logoPath) logo = site.logoPath; try { doc.image(logo, L, 30, { fit: [96, 60] }); } catch { doc.image(LOGO, L, 30, { width: 96 }); } }
     doc.font('b').fontSize(14).fillColor(NAVY); txt('ห้างหุ้นส่วนจำกัด บี แอนด์ บี ไบโอพลาสเทค', 150, 28, { width: 330 });
     doc.font('b').fontSize(9).fillColor(DEEP); txt('B & B BIO PLAST TECH LIMITED PARTNERSHIP', 150, 47, { width: 330 });
     doc.font('r').fontSize(9).fillColor(MUTED);
