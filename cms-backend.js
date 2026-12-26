@@ -70,6 +70,16 @@ module.exports=function createCMS({db,dataDir,auth,body,send,fail,audit,transact
   }
   run('INSERT INTO cms_migrations VALUES(5,?)',now());
  });
+ // Migration 6: the contact page heading "พบกันที่ปทุมธานี" is now "ที่อยู่สำนักงาน". Replace the saved value only while it still equals the old default.
+ if(!get('SELECT 1 FROM cms_migrations WHERE version=6'))transaction(()=>{
+  for(const column of ['draft','published']){
+   const row=get("SELECT "+column+" AS body FROM cms_documents WHERE key='page-contact'");if(!row)continue;
+   const doc=JSON.parse(row.body);let changed=false;
+   for(const section of doc.sections||[])for(const f of section.fields||[])if(f.key==='fab0442da93e6'&&f.value==='พบกันที่ปทุมธานี'){f.value='ที่อยู่สำนักงาน';changed=true;}
+   if(changed)run("UPDATE cms_documents SET "+column+"=? WHERE key='page-contact'",JSON.stringify(doc));
+  }
+  run('INSERT INTO cms_migrations VALUES(6,?)',now());
+ });
  db.exec('CREATE TABLE IF NOT EXISTS cms_models(id TEXT PRIMARY KEY,filename TEXT NOT NULL,size INTEGER NOT NULL,created_at TEXT NOT NULL,deleted_at TEXT)');
  const model3dDefaults={visible:true,model:'',poster:'',title:'ตัวอย่างงานออกแบบในรูปแบบ 3D',description:'งานออกแบบในรูปแบบ 3 มิติก่อนลงมือทำ เพื่อให้ตรงตามแบบที่ลูกค้าต้องการ',help:'ลากเพื่อหมุนดูโมเดล · เลื่อนเพื่อซูม',alt:'โมเดล 3 มิติตัวอย่างงานออกแบบอุปกรณ์จับชิ้นงาน',auto_rotate:true};
  run('INSERT OR IGNORE INTO cms_documents(key,type,draft,published,updated_at) VALUES(?,?,?,?,?)','model-3d','model-3d',JSON.stringify(model3dDefaults),JSON.stringify(model3dDefaults),now());
