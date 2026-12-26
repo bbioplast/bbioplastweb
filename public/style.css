@@ -40,3 +40,19 @@
 .model-tools-gap{width:1px;height:22px;margin:0 4px;background:#ffffff2b}
 .design-viewer:fullscreen{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0}
 @media(max-width:600px){.design-viewer{aspect-ratio:1/1.05}.model-tools{bottom:8px;gap:2px;padding:4px}.model-tools button{min-width:36px;height:36px;padding:0 6px}.model-tools-gap{display:none}}
+
+/* Stats band redesign: glass cards with line icons */
+.stats{background:linear-gradient(120deg,#0b7fd0,#0a5aa8 45%,#042f66)}
+.stats:before{background:radial-gradient(circle at 12% 0,#ffffff24,transparent 38%),radial-gradient(circle at 92% 100%,#2bb4ff30,transparent 42%)}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:34px 0}
+.stats-grid>div{min-width:0;align-items:center;gap:14px;padding:20px 18px;border:1px solid #ffffff2e;border-radius:18px;background:linear-gradient(145deg,#ffffff1f,#ffffff0a);box-shadow:0 10px 28px #021c4333;backdrop-filter:blur(6px);transition:transform .2s,background .2s}
+.stats-grid>div:first-child{padding-left:18px}
+.stats-grid>div:last-child{border:1px solid #ffffff2e}
+.stats-grid>div:hover{transform:translateY(-3px);background:linear-gradient(145deg,#ffffff2b,#ffffff12)}
+.stat-icon{display:grid;place-items:center;width:54px;height:54px;flex-shrink:0;border-radius:16px;background:linear-gradient(145deg,#34b6ff,#0f7fe0);box-shadow:0 6px 16px #0a4e9a66,inset 0 1px 0 #ffffff55;font-size:0;line-height:0}
+.stat-icon svg{width:27px;height:27px;color:#fff}
+.stats strong{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.stats b{font:700 12px/1.5 'Noto Sans Thai',Arial,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#bfe6ff;white-space:normal;margin-top:2px}
+.stats small{display:block;margin-top:4px;font-size:12.5px;line-height:1.55;color:#ffffffd9;white-space:normal}
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:28px 0}}
+@media(max-width:650px){.stats-grid{gap:10px;padding:22px 0}.stats-grid>div{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 14px}.stats-grid>div:first-child{padding-left:14px}.stats-grid>div:nth-child(2){border:1px solid #ffffff2e}.stat-icon{width:42px;height:42px;border-radius:13px}.stat-icon svg{width:22px;height:22px}.stats strong{font-size:28px}.stats b{font-size:11px;letter-spacing:.5px}.stats small{font-size:11.5px}}
