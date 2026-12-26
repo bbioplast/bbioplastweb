@@ -36,6 +36,17 @@ module.exports=function createCMS({db,dataDir,auth,body,send,fail,audit,transact
   }
   run('INSERT INTO cms_migrations VALUES(2,?)',now());
  });
+ // Migration 3: on the contact page the "Our story" section moves up, right after the hero and before the contact cards.
+ // Only applied while the saved page still has the original default order; an owner's own arrangement is never overridden.
+ if(!get('SELECT 1 FROM cms_migrations WHERE version=3'))transaction(()=>{
+  const original=['section-0','section-1','our-story','section-3','section-4','section-5'];
+  for(const column of ['draft','published']){
+   const row=get("SELECT "+column+" AS body FROM cms_documents WHERE key='page-contact'");if(!row)continue;
+   const doc=JSON.parse(row.body),ids=(doc.sections||[]).map(s=>s.id);
+   if(original.length===ids.length&&original.every((id,n)=>ids[n]===id)){const [story]=doc.sections.splice(2,1);doc.sections.splice(1,0,story);run("UPDATE cms_documents SET "+column+"=? WHERE key='page-contact'",JSON.stringify(doc));}
+  }
+  run('INSERT INTO cms_migrations VALUES(3,?)',now());
+ });
  db.exec('CREATE TABLE IF NOT EXISTS cms_models(id TEXT PRIMARY KEY,filename TEXT NOT NULL,size INTEGER NOT NULL,created_at TEXT NOT NULL,deleted_at TEXT)');
  const model3dDefaults={visible:true,model:'',poster:'',title:'ตัวอย่างงานออกแบบในรูปแบบ 3D',description:'งานออกแบบในรูปแบบ 3 มิติก่อนลงมือทำ เพื่อให้ตรงตามแบบที่ลูกค้าต้องการ',help:'ลากเพื่อหมุนดูโมเดล · เลื่อนเพื่อซูม',alt:'โมเดล 3 มิติตัวอย่างงานออกแบบอุปกรณ์จับชิ้นงาน',auto_rotate:true};
  run('INSERT OR IGNORE INTO cms_documents(key,type,draft,published,updated_at) VALUES(?,?,?,?,?)','model-3d','model-3d',JSON.stringify(model3dDefaults),JSON.stringify(model3dDefaults),now());
