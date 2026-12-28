@@ -132,3 +132,4 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .cms-drop.has-image:hover .cms-drop-replace,.cms-drop.has-image.is-over .cms-drop-replace{display:block}
 .cms-drop-status{min-height:0;margin:6px 0 0}.cms-drop-status:empty{display:none}
 .cms-drop+.cms-drop-status+.cms-image-row{margin-top:8px}
+.cms-drop-box{min-height:112px;margin-bottom:10px}
