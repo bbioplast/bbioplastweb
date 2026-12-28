@@ -118,3 +118,18 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 @keyframes toast-in{from{opacity:0;transform:translateY(8px)}}
 
 .topbar .brand .cms-logo{display:block;width:auto;max-width:150px;height:40px;object-fit:contain}
+/* Image field: drag & drop box */
+.cms-drop{position:relative;display:grid;place-items:center;min-height:132px;padding:18px;border:2px dashed #9db4cc;border-radius:14px;background:#f7fafd;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.cms-drop:hover,.cms-drop:focus-visible,.cms-drop.is-over{border-color:#0a6ce0;background:#eaf3ff;outline:0}
+.cms-drop[aria-busy=true]{opacity:.6;cursor:progress}
+.cms-drop-empty{display:grid;justify-items:center;gap:6px;color:#33506f}
+.cms-drop-empty strong{font-size:14px;font-weight:600;color:#17304f}.cms-drop-empty u{color:#0a6ce0;text-decoration:none;font-weight:700}
+.cms-drop-empty small{color:#7a8da3;font-size:12px}
+.cms-drop-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#0a6ce0;background:#e4f1ff}
+.cms-drop .cms-image-preview{max-width:100%;max-height:180px;margin:0;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#eef3f9 0 25%,#fff 0 50%) 0/16px 16px}
+.cms-drop.has-image .cms-drop-empty{display:none}
+.cms-drop-replace{display:none;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:#0b2f5acc;color:#fff;font-size:12px;white-space:nowrap}
+.cms-drop.has-image:hover .cms-drop-replace,.cms-drop.has-image.is-over .cms-drop-replace{display:block}
+.cms-drop-status{min-height:0;margin:6px 0 0}.cms-drop-status:empty{display:none}
+.cms-drop+.cms-drop-status+.cms-image-row{margin-top:8px}
+.cms-drop-box{min-height:112px;margin-bottom:10px}
