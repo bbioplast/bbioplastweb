@@ -45,7 +45,7 @@ test('portfolio drafts, gallery, safe details, slug redirects, banners and rever
  const input={title:'งานที่ทีมงานเพิ่ม',slug:'real-work',category:'ติดตั้ง',cover:'https://example.test/cover.png',gallery:[{url:'https://example.test/detail.png',alt:'รายละเอียด'}],content:'<h2>งานจริง</h2><p>รายละเอียด</p><img src="x" onerror="alert(1)"><script>alert(1)</script>',excerpt:'คำอธิบาย',project_date:'2569',status:'draft',sort_order:0,seo:{title:'SEO ผลงาน'}};
  let result=await call('/api/admin/cms/portfolio','POST',input);assert.equal(result.status,200);let w=result.data;assert.equal((await call('/works/real-work')).status,404);assert.equal((await call('/api/portfolio')).data.works.length,8);assert.equal((await call('/api/admin/cms/portfolio','POST',input)).status,409);
  assert.equal((await call('/api/admin/cms/portfolio/'+w.id,'PUT',{...w,status:'published'})).status,400);w=(await call('/api/admin/cms/portfolio/'+w.id,'PUT',{...w,status:'published',confirm:true})).data;assert.ok(!w.content.includes('onerror'));assert.ok(!w.content.includes('<script'));
- let $=cheerio.load((await call('/works/real-work')).data);assert.equal($('title').text(),'SEO ผลงาน');assert.equal($('.cms-work-gallery img').length,1);assert.ok($('.blog-prose').text().includes('งานจริง'));assert.equal((await call('/api/portfolio/real-work')).status,200);
+ let $=cheerio.load((await call('/works/real-work')).data);assert.equal($('title').text(),'SEO ผลงาน');assert.equal($('.work-gallery-slide img').length,1);assert.ok($('.blog-prose').text().includes('งานจริง'));assert.equal((await call('/api/portfolio/real-work')).status,200);
  w=(await call('/api/admin/cms/portfolio/'+w.id,'PUT',{...w,slug:'real-work-new',confirm:true})).data;const redir=await call('/works/real-work');assert.equal(redir.status,301);assert.equal(redir.headers.get('location'),'/works/real-work-new');assert.equal((await call('/api/admin/cms/portfolio/'+w.id,'PUT',{...w,slug:'real-work',confirm:true})).status,409);
  const banner={title:'แบนเนอร์ใหม่',description:'แสดงบนหน้าปกเดิม',image:'https://example.test/banner.png',mobile_image:'https://example.test/mobile.png',button:'ติดต่อเรา',url:'/contact',page:'home',active:false,sort_order:0};assert.equal((await call('/api/admin/cms/banners','POST',banner)).status,200);assert.ok(!(await call('/')).data.includes('แบนเนอร์ใหม่'));
  let b=(await call('/api/admin/cms/banners')).data.banners[0];assert.equal((await call('/api/admin/cms/banners/'+b.id,'PUT',{...b,active:true})).status,400);assert.equal((await call('/api/admin/cms/banners/'+b.id,'PUT',{...b,active:true,confirm:true})).status,200);$=cheerio.load((await call('/')).data);assert.equal($('#home h1').text(),'แบนเนอร์ใหม่');assert.ok($('#home').hasClass('cms-custom-banner'));assert.equal($('main > section').length,8);
@@ -86,3 +86,18 @@ test('slow CMS and blog responses cannot overwrite the admin page selected later
   ['cmsDashboard',[],{}],['cmsSiteEditor',[undefined],{draft:{}}],['cmsPageList',[],{pages:[]}],['cmsPageEditor',['home'],{page:{}}],['cmsSEO',[],{draft:{}}],['cmsMedia',[],{media:[],used:0}],['cmsPortfolio',[],{works:[]}],['cmsBanners',[],{banners:[],pages:[]}],['renderBlogAdmin',[],{posts:[],categories:[]}]
  ]){let resolve,current=true,writes=0;const response=new Promise(r=>resolve=r),context=vm.createContext({window:{addEventListener(){}},view:{set innerHTML(value){writes++;}},api:()=>response});vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/admin-cms.js'),'utf8'),context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/admin-blog.js'),'utf8'),context);const pending=context[loader](...args,()=>current);current=false;resolve(data);await pending;assert.equal(writes,0,loader);}
 });
+
+test('new portfolio works get a date automatically and show newest first; editing keeps date and position',async()=>fixture(async({call,login})=>{
+ await login();
+ const mk=title=>({title,category:'x',cover:'',gallery:[],content:'<p>a</p>',excerpt:'',status:'published',confirm:true,seo:{}});
+ const a=(await call('/api/admin/cms/portfolio','POST',mk('Auto A'))).data;
+ assert.match(a.project_date,/^\d{4}-\d{2}-\d{2}$/);assert.equal(a.sort_order,0);
+ await new Promise(r=>setTimeout(r,1100));
+ const b=(await call('/api/admin/cms/portfolio','POST',mk('Auto B'))).data;
+ let titles=(await call('/api/portfolio')).data.works.map(w=>w.title);
+ assert.deepEqual(titles.slice(0,2),['Auto B','Auto A']);
+ const edited=(await call('/api/admin/cms/portfolio/'+a.id,'PUT',{...a,title:'Auto A edited',confirm:true})).data;
+ assert.equal(edited.project_date,a.project_date);assert.equal(edited.sort_order,a.sort_order);
+ titles=(await call('/api/portfolio')).data.works.map(w=>w.title);
+ assert.deepEqual(titles.slice(0,2),['Auto B','Auto A edited']);
+}));
