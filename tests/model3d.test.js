@@ -122,3 +122,24 @@ test('3D viewer matches the page content width on desktop and unchanged on phone
   assert.match(css, /\.design-viewer\{border-radius:18px\}/);
   assert.match(css, /@media\(max-width:650px\)\{[^@]*\.design-viewer\{width:100%;aspect-ratio:1\.2\/1\}/);
 });
+
+test('a portfolio work can carry a 3D model: validated on save, shown on the public work page, protected from deletion', () => fixture(async ({ call, upload, origin }) => {
+  const up = await upload('part.glb', glb());
+  assert.equal(up.status, 201);
+  const base = { title: 'งานมีโมเดล', category: 'Test', cover: '', gallery: [], excerpt: '', content: '<p>x</p>', status: 'published', confirm: true, seo: {} };
+  assert.equal((await call('/api/admin/cms/portfolio', 'POST', { ...base, model: '/media/' + 'a'.repeat(64) + '.glb' })).status, 400);
+  assert.equal((await call('/api/admin/cms/portfolio', 'POST', { ...base, model: 'https://evil.example/x.glb' })).status, 400);
+  const saved = await call('/api/admin/cms/portfolio', 'POST', { ...base, slug: 'with-model', model: up.data.url });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.model, up.data.url);
+  const page = await (await fetch(origin + '/works/with-model')).text();
+  assert.ok(page.includes('<model-viewer'), 'viewer on public page');
+  assert.ok(page.includes(up.data.url) && page.includes('/vendor/model-viewer.min.js'));
+  const plain = await call('/api/admin/cms/portfolio', 'POST', { ...base, slug: 'no-model' });
+  assert.equal(plain.status, 200);
+  assert.ok(!(await (await fetch(origin + '/works/no-model')).text()).includes('<model-viewer'));
+  assert.equal((await call('/api/admin/cms/model-files/' + up.data.id, 'DELETE')).status, 409, 'file in use cannot be deleted');
+  const cleared = await call('/api/admin/cms/portfolio/' + saved.data.id, 'PUT', { ...saved.data, model: '', confirm: true });
+  assert.equal(cleared.status, 200);
+  assert.ok(!(await (await fetch(origin + '/works/with-model')).text()).includes('<model-viewer'));
+}));

@@ -247,3 +247,6 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 #editor.page-editor .cms-rich-toolbar{top:44px}
 #editor.page-editor .cms-rich-editor{min-height:420px}
 .work-status label{position:relative}.work-status input{left:0;top:0}
+#work-model-preview{margin-top:12px}#work-model-list{margin-top:10px;display:grid;gap:8px}
+#work-model-list [data-clear]{margin:0;padding:6px 12px;border:1px solid #f1c7cd;border-radius:9px;background:#fff5f6;color:#c0392b;font-size:13px;font-weight:700;cursor:pointer}
+.work-model-files summary{cursor:pointer;font-size:13px;font-weight:700;color:#33506f}

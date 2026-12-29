@@ -39,3 +39,6 @@ body.work-lightbox-open{overflow:hidden}
 .blog-prose img{max-width:100%;height:auto;border-radius:12px}
 .blog-prose ul,.blog-prose ol{padding-left:1.4em;margin:0 0 22px}
 .blog-prose li>ul,.blog-prose li>ol,.blog-prose ul>ul,.blog-prose ol>ol,.blog-prose ul>ol,.blog-prose ol>ul{margin:8px 0 0}
+.work-model{margin:40px 0 28px}
+.work-model h2{font-size:24px;margin:0 0 14px;color:#052657}
+.work-model model-viewer{display:block;width:100%;height:min(560px,75vw);min-height:280px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#4a4d55,#26282d)}
