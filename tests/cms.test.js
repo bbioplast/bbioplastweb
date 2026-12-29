@@ -108,3 +108,18 @@ test('every cms* function called by the admin scripts is defined',()=>{
  const missing=[...new Set([...src.matchAll(/\b(cms[A-Za-z0-9_]*)\s*\(/g)].map(m=>m[1]))].filter(n=>!defined.has(n));
  assert.deepEqual(missing,[]);
 });
+
+test('rich text sanitizer keeps tables, quotes, rules, colours and YouTube embeds but drops everything unsafe',()=>{
+ const {richHtml}=require('../cms-content');
+ assert.equal(richHtml('<table><thead><tr><th>A</th></tr></thead><tbody><tr><td onclick="x()">1</td></tr></tbody></table>'),'<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>');
+ assert.equal(richHtml('<blockquote>q</blockquote><hr>'),'<blockquote>q</blockquote><hr />');
+ assert.equal(richHtml('<span style="color: rgb(214, 43, 58); font-size:99px; background:url(x)">x</span>'),'<span style="color:rgb(214, 43, 58)">x</span>');
+ assert.equal(richHtml('<span style="color:expression(alert(1))">x</span>'),'<span>x</span>');
+ assert.match(richHtml('<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" onload="x()"></iframe>'),/^<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"/);
+ assert.equal(richHtml('<iframe src="https://evil.example/x"></iframe>'),'');
+ assert.equal(richHtml('<iframe src="https://www.youtube-nocookie.com/embed/../x"></iframe>'),'');
+ assert.equal(richHtml('<script>alert(1)</script><p onclick="x()">ok</p>'),'<p>ok</p>');
+ assert.equal(richHtml('<b><u><strike style="color: rgb(214, 43, 58);">x</strike></u></b>'),'<strong><u><s style="color:rgb(214, 43, 58)">x</s></u></strong>');
+ assert.equal(richHtml('<div>one</div><div>two</div>'),'<p>one</p><p>two</p>');
+ assert.equal(richHtml('<i>a</i>'),'<em>a</em>');
+});

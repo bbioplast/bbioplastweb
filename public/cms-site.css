@@ -29,3 +29,14 @@
 .work-lightbox-count{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:700;background:#ffffff1f;padding:5px 14px;border-radius:999px}
 body.work-lightbox-open{overflow:hidden}
 @media(max-width:650px){.work-lightbox{padding:56px 8px}.work-lightbox-nav{width:38px;height:38px}}
+/* Rich text content (blog posts, works, admin editor) */
+.blog-prose blockquote{margin:24px 0;padding:14px 20px;border-left:4px solid #0a6ce0;background:#f1f7ff;border-radius:0 12px 12px 0;color:#33506f}
+.blog-prose blockquote p:last-child{margin-bottom:0}
+.blog-prose hr{border:0;height:1px;margin:34px 0;background:linear-gradient(90deg,transparent,#c6d6e8 20%,#c6d6e8 80%,transparent)}
+.blog-prose table{width:100%;border-collapse:collapse;margin:24px 0;font-size:.94em;display:block;overflow-x:auto}
+.blog-prose th,.blog-prose td{min-width:90px;padding:10px 14px;border:1px solid #d6e2f0;text-align:left;vertical-align:top}
+.blog-prose th{background:#eef5fd;color:#13294b;font-weight:700}
+.blog-prose iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;margin:24px 0;background:#0b1f3a}
+.blog-prose img{max-width:100%;height:auto;border-radius:12px}
+.blog-prose ul,.blog-prose ol{padding-left:1.4em;margin:0 0 22px}
+.blog-prose li>ul,.blog-prose li>ol,.blog-prose ul>ul,.blog-prose ol>ol,.blog-prose ul>ol,.blog-prose ol>ul{margin:8px 0 0}
