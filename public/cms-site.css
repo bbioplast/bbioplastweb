@@ -36,7 +36,6 @@ body.work-lightbox-open{overflow:hidden}
 .blog-prose table{width:100%;border-collapse:collapse;margin:24px 0;font-size:.94em;display:block;overflow-x:auto}
 .blog-prose th,.blog-prose td{min-width:90px;padding:10px 14px;border:1px solid #d6e2f0;text-align:left;vertical-align:top}
 .blog-prose th{background:#eef5fd;color:#13294b;font-weight:700}
-.blog-prose iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;margin:24px 0;background:#0b1f3a}
 .blog-prose img{max-width:100%;height:auto;border-radius:12px}
 .blog-prose ul,.blog-prose ol{padding-left:1.4em;margin:0 0 22px}
 .blog-prose li>ul,.blog-prose li>ol,.blog-prose ul>ul,.blog-prose ol>ol,.blog-prose ul>ol,.blog-prose ol>ul{margin:8px 0 0}
