@@ -186,3 +186,24 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .work-gallery-no.is-cover{background:#0a6ce0;padding:0 10px}
 .work-gallery-tools .icon[data-cover-gallery]{font-size:11px;white-space:nowrap}
 .work-card>h3+.work-gallery-box,.work-card>input[type=hidden]+.work-gallery-box{margin-top:0;padding-top:0;border-top:0}
+/* Work editor: image grid (hover to delete, drag to swap) */
+.work-gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:2px 0 4px}
+.work-gallery-grid[hidden]{display:none}
+.work-gallery-grid figure{position:relative;margin:0;padding:0;border:0;border-radius:14px;overflow:hidden;background:#e8eef6;aspect-ratio:4/3;cursor:grab;box-shadow:0 2px 8px #0a2a5518;transition:transform .15s,box-shadow .15s,outline-color .15s;outline:2px solid transparent;outline-offset:2px}
+.work-gallery-grid figure:hover{box-shadow:0 8px 22px #0a2a5528}
+.work-gallery-grid figure.dragging{opacity:.45;cursor:grabbing}
+.work-gallery-grid figure.drag-over{outline-color:#0a6ce0;transform:scale(1.03)}
+.work-gallery-grid img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:0}
+.work-gallery-no{left:8px;top:8px}
+.work-tile-actions{position:absolute;inset:0;display:grid;place-items:center;background:#08234a66;opacity:0;transition:opacity .15s}
+.work-gallery-grid figure:hover .work-tile-actions,.work-gallery-grid figure:focus-within .work-tile-actions{opacity:1}
+.tile-delete{padding:7px 20px;border:0;border-radius:999px;background:#fff;color:#d62b3a;font-size:15px;font-weight:800;cursor:pointer;margin:0;box-shadow:0 4px 14px #00000033}
+.tile-delete:hover{background:#fff0f1}
+.tile-chip{position:absolute;bottom:8px;padding:4px 10px;border:0;border-radius:999px;background:#ffffffe6;color:#17304f;font-size:11px;font-weight:700;cursor:pointer;margin:0}
+.tile-chip[data-cover-gallery]{left:8px}.tile-chip.alt{right:8px}.tile-chip:hover{background:#fff;color:#0a6ce0}
+@media(hover:none){.work-tile-actions{opacity:1;background:linear-gradient(transparent 55%,#08234a99)}.tile-delete{position:absolute;top:6px;right:6px;padding:3px 12px;font-size:12px}}
+.work-gallery-foot{align-items:center;margin-top:-2px}
+.work-gallery-foot .quiet{padding:4px 8px;font-size:13px}.danger-text{color:#d62b3a}
+.work-gallery-box .cms-drop-box{background:#f2f8ff}
+@media(max-width:900px){.work-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.work-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
