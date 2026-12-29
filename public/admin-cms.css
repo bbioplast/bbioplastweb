@@ -233,17 +233,18 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .cms-rich-editor iframe{pointer-events:none}
 @media(max-width:650px){.cms-rich-toolbar{padding:4px}.cms-rich-toolbar .rt-sep{display:none}.cms-rich-toolbar .rt-format{min-width:110px}}
 .cms-rich-toolbar .rt-format{flex:0 0 auto;width:150px;min-width:0}
-/* Full-page editors (works, blog posts) */
-#editor.page-editor{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#f3f7fc;overflow:auto}
-#editor.page-editor::backdrop{background:#f3f7fc}
+/* Full-page editors (works, blog posts): sit beside the admin sidebar */
+#editor.page-editor{position:fixed;margin:0;padding:0;border:0;border-radius:0;background:#f3f7fc;max-width:none;max-height:none;overflow:auto;z-index:20}
 #editor.page-editor>.dialog-close{display:none}
-#editor.page-editor #editor-content{max-width:1080px;margin:0 auto;padding:0 28px 40px}
-.page-editor-bar{position:sticky;top:0;z-index:30;margin:0 -28px 18px;padding:12px 28px;background:#f3f7fcf0;backdrop-filter:blur(8px);border-bottom:1px solid #dfe8f3}
-.page-editor-back{margin:0;padding:8px 16px;border:1px solid #cfdcec;border-radius:10px;background:#fff;color:#234568;font-weight:700;cursor:pointer}
+#editor.page-editor #editor-content{max-width:1000px;margin:0 auto;padding:0 24px 40px}
+.page-editor-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;margin:0 -24px 16px;padding:12px 24px;background:#f3f7fcf0;backdrop-filter:blur(8px);border-bottom:1px solid #dfe8f3}
+.page-editor-bar h2{margin:0;font-size:22px}
+.page-editor-sep{color:#9aaec6}
+.page-editor-back{margin:0;padding:6px 12px;border:1px solid #cfdcec;border-radius:9px;background:#fff;color:#234568;font-size:13px;font-weight:700;cursor:pointer}
 .page-editor-back:hover{background:#eaf3ff;color:#0a5bb8}
 #editor.page-editor .work-editor-head{padding-right:0}
 #editor.page-editor .work-actionbar{bottom:12px;margin:0;box-shadow:0 10px 28px #0a2a5522}
-#editor.page-editor .cms-rich-toolbar{top:62px}
+#editor.page-editor .cms-rich-toolbar{top:58px}
 #editor.page-editor .cms-rich-editor{min-height:420px}
-@media(max-width:650px){#editor.page-editor #editor-content{padding:0 14px 30px}.page-editor-bar{margin:0 -14px 14px;padding:10px 14px}}
+@media(max-width:650px){#editor.page-editor #editor-content{padding:0 14px 30px}.page-editor-bar{margin:0 -14px 12px;padding:10px 14px}}
 .work-status label{position:relative}.work-status input{left:0;top:0}
