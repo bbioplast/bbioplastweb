@@ -86,3 +86,18 @@ test('slow CMS and blog responses cannot overwrite the admin page selected later
   ['cmsDashboard',[],{}],['cmsSiteEditor',[undefined],{draft:{}}],['cmsPageList',[],{pages:[]}],['cmsPageEditor',['home'],{page:{}}],['cmsSEO',[],{draft:{}}],['cmsMedia',[],{media:[],used:0}],['cmsPortfolio',[],{works:[]}],['cmsBanners',[],{banners:[],pages:[]}],['renderBlogAdmin',[],{posts:[],categories:[]}]
  ]){let resolve,current=true,writes=0;const response=new Promise(r=>resolve=r),context=vm.createContext({window:{addEventListener(){}},view:{set innerHTML(value){writes++;}},api:()=>response});vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/admin-cms.js'),'utf8'),context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/admin-blog.js'),'utf8'),context);const pending=context[loader](...args,()=>current);current=false;resolve(data);await pending;assert.equal(writes,0,loader);}
 });
+
+test('new portfolio works get a date automatically and show newest first; editing keeps date and position',async()=>fixture(async({call,login})=>{
+ await login();
+ const mk=title=>({title,category:'x',cover:'',gallery:[],content:'<p>a</p>',excerpt:'',status:'published',confirm:true,seo:{}});
+ const a=(await call('/api/admin/cms/portfolio','POST',mk('Auto A'))).data;
+ assert.match(a.project_date,/^\d{4}-\d{2}-\d{2}$/);assert.equal(a.sort_order,0);
+ await new Promise(r=>setTimeout(r,1100));
+ const b=(await call('/api/admin/cms/portfolio','POST',mk('Auto B'))).data;
+ let titles=(await call('/api/portfolio')).data.works.map(w=>w.title);
+ assert.deepEqual(titles.slice(0,2),['Auto B','Auto A']);
+ const edited=(await call('/api/admin/cms/portfolio/'+a.id,'PUT',{...a,title:'Auto A edited',confirm:true})).data;
+ assert.equal(edited.project_date,a.project_date);assert.equal(edited.sort_order,a.sort_order);
+ titles=(await call('/api/portfolio')).data.works.map(w=>w.title);
+ assert.deepEqual(titles.slice(0,2),['Auto B','Auto A edited']);
+}));
