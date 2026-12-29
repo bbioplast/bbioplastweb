@@ -101,3 +101,10 @@ test('new portfolio works get a date automatically and show newest first; editin
  titles=(await call('/api/portfolio')).data.works.map(w=>w.title);
  assert.deepEqual(titles.slice(0,2),['Auto B','Auto A edited']);
 }));
+
+test('every cms* function called by the admin scripts is defined',()=>{
+ const src=fs.readdirSync('public').filter(f=>/^admin.*\.js$/.test(f)).map(f=>fs.readFileSync(path.join('public',f),'utf8')).join('\n');
+ const defined=new Set([...src.matchAll(/(?:function|const|let|var)\s+(cms[A-Za-z0-9_]*)/g)].map(m=>m[1]));
+ const missing=[...new Set([...src.matchAll(/\b(cms[A-Za-z0-9_]*)\s*\(/g)].map(m=>m[1]))].filter(n=>!defined.has(n));
+ assert.deepEqual(missing,[]);
+});
