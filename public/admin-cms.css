@@ -200,10 +200,11 @@ input.switch:focus-visible{outline:3px solid #83b9ff;outline-offset:2px}
 .tile-delete{padding:7px 20px;border:0;border-radius:999px;background:#fff;color:#d62b3a;font-size:15px;font-weight:800;cursor:pointer;margin:0;box-shadow:0 4px 14px #00000033}
 .tile-delete:hover{background:#fff0f1}
 .tile-chip{position:absolute;bottom:8px;padding:4px 10px;border:0;border-radius:999px;background:#ffffffe6;color:#17304f;font-size:11px;font-weight:700;cursor:pointer;margin:0}
-.tile-chip[data-cover-gallery]{left:8px}.tile-chip.alt{right:8px}.tile-chip:hover{background:#fff;color:#0a6ce0}
 @media(hover:none){.work-tile-actions{opacity:1;background:linear-gradient(transparent 55%,#08234a99)}.tile-delete{position:absolute;top:6px;right:6px;padding:3px 12px;font-size:12px}}
 .work-gallery-foot{align-items:center;margin-top:-2px}
 .work-gallery-foot .quiet{padding:4px 8px;font-size:13px}.danger-text{color:#d62b3a}
 .work-gallery-box .cms-drop-box{background:#f2f8ff}
 @media(max-width:900px){.work-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.work-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile-chip.alt{right:8px}
+.tile-chip:hover{background:#fff;color:#0a6ce0}
